@@ -129,7 +129,9 @@
 		}
 
 		e.preventDefault();
-		if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+		const isRtl = rootEl ? getComputedStyle(rootEl).direction === 'rtl' : false;
+		const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+		if (e.key === 'ArrowUp' || e.key === prevKey) {
 			selectSlide(safeSlide - 1);
 		} else {
 			selectSlide(safeSlide + 1);
@@ -260,20 +262,20 @@
 	<aside
 		class={hideThumbs
 			? 'hidden'
-			: 'thumbnail-sidebar overflow-y-auto px-2 pt-3 pb-16 border-r border-base-50 dark:border-base-850/30 bg-transparent'}
+			: 'thumbnail-sidebar overflow-y-auto px-2 pt-3 pb-16 border-e border-base-50 dark:border-base-850/30 bg-transparent'}
 		aria-label={listLabel}
 	>
 		{#each slides as slide, index}
 			<button
 				use:trackThumbnail={index}
 				type="button"
-				class="grid grid-cols-[20px_minmax(0,1fr)] items-start gap-2 w-full mb-3 p-0 text-left text-base-900 dark:text-base-100"
+				class="grid grid-cols-[20px_minmax(0,1fr)] items-start gap-2 w-full mb-3 p-0 text-start text-base-900 dark:text-base-100"
 				on:click={() => selectSlide(index)}
 				aria-label="{itemLabel} {index + 1}"
 				aria-current={safeSlide === index ? 'true' : undefined}
 			>
 				<span
-					class="pt-1.5 text-[0.6875rem] font-medium text-right {safeSlide === index
+					class="pt-1.5 text-[0.6875rem] font-medium text-end {safeSlide === index
 						? 'text-base-400 dark:text-base-500'
 						: 'text-base-300/70 dark:text-base-700'}">{index + 1}</span
 				>
@@ -338,8 +340,8 @@
 	{#if slides.length > 0}
 		<div
 			class="absolute bottom-3 {hideThumbs
-				? 'left-1/2'
-				: 'left-[calc(144px+(100%-144px)/2)]'} -translate-x-1/2 z-10 flex items-center gap-0.5 rounded-lg bg-base-0/90 dark:bg-base-850/90 backdrop-blur-sm shadow-lg border border-base-200/60 dark:border-base-700/60 px-1 py-0.5"
+				? 'start-1/2'
+				: 'start-[calc(144px+(100%-144px)/2)]'} ltr:-translate-x-1/2 rtl:translate-x-1/2 z-10 flex items-center gap-0.5 rounded-lg bg-base-0/90 dark:bg-base-850/90 backdrop-blur-sm shadow-lg border border-base-200/60 dark:border-base-700/60 px-1 py-0.5"
 		>
 			<button
 				type="button"
@@ -352,7 +354,7 @@
 					xmlns="http://www.w3.org/2000/svg"
 					viewBox="0 0 20 20"
 					fill="currentColor"
-					class="size-3.5"
+					class="size-3.5 rtl:rotate-180"
 				>
 					<path
 						fill-rule="evenodd"
@@ -376,7 +378,7 @@
 					xmlns="http://www.w3.org/2000/svg"
 					viewBox="0 0 20 20"
 					fill="currentColor"
-					class="size-3.5"
+					class="size-3.5 rtl:rotate-180"
 				>
 					<path
 						fill-rule="evenodd"

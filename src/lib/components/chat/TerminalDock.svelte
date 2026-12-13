@@ -164,9 +164,12 @@
 	function navigate(event: KeyboardEvent) {
 		const ids = tabs.map((tab) => tab.id);
 		const index = ids.indexOf(activeId);
+		const isRtl =
+			typeof document !== 'undefined' &&
+			getComputedStyle(event.currentTarget as HTMLElement).direction === 'rtl';
 		let next: string | undefined;
-		if (event.key === 'ArrowRight') next = ids[(index + 1) % ids.length];
-		if (event.key === 'ArrowLeft') next = ids[(index - 1 + ids.length) % ids.length];
+		if (event.key === 'ArrowRight') next = ids[(index + (isRtl ? -1 : 1) + ids.length) % ids.length];
+		if (event.key === 'ArrowLeft') next = ids[(index + (isRtl ? 1 : -1) + ids.length) % ids.length];
 		if (event.key === 'Home') next = ids[0];
 		if (event.key === 'End') next = ids.at(-1);
 		if (next) {
@@ -222,7 +225,7 @@
 		{#if !expanded}
 			<button
 				on:click={() => select(activeId)}
-				class="flex h-full min-w-0 flex-1 items-center gap-1.5 pl-3 pr-2 text-left hover:text-base-900 dark:hover:text-base-100"
+				class="flex h-full min-w-0 flex-1 items-center gap-1.5 ps-3 pe-2 text-start hover:text-base-900 dark:hover:text-base-100"
 			>
 				<Icon name="terminal" size={12} class="text-base-400 dark:text-base-600" />
 				<span>{$i18n.t('Sessions')}</span>
@@ -261,7 +264,7 @@
 						</button>
 						{#if tab.status !== 'running' || !tab.available}<button
 								on:click={() => dismiss(tab.id)}
-								class="tab-close mr-1 flex h-5 w-4 items-center justify-center"
+								class="tab-close me-1 flex h-5 w-4 items-center justify-center"
 								title={$i18n.t('Dismiss')}
 								aria-label={`${$i18n.t('Dismiss')} ${tab.command}`}
 								><Icon name="xmark" size={10} /></button

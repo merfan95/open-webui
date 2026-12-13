@@ -22,7 +22,7 @@
 </script>
 
 {#if $activeFolders.length}
-	<div class="w-full px-1 mb-3 text-left">
+	<div class="w-full px-1 mb-3 text-start">
 		<h3 id="continue-folders-heading" class="mb-1 -mx-1 text-xs text-base-400 dark:text-base-500">
 			{$i18n.t('Continue')}
 		</h3>
@@ -34,7 +34,7 @@
 				<li>
 					<a
 						href="/folders/{folder.id}"
-						class="group flex items-center gap-2 h-7 -mx-2 px-2 rounded-lg text-sm transition-colors duration-75 hover:bg-base-50 dark:hover:bg-base-850"
+						class="group flex items-center gap-2 h-7 -mx-2 px-2 rounded-lg text-sm transition-colors duration-75 hover:bg-[var(--brand-primary-soft)]/60"
 						title={[
 							folder.name,
 							machine?.name,
@@ -62,7 +62,7 @@
 							</span>
 							{#if unread > 0}
 								<span
-									class="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-md bg-sky-500/10 px-1 text-[0.625rem] font-semibold leading-4 text-sky-600 dark:bg-sky-400/10 dark:text-sky-300"
+									class="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-md bg-[var(--brand-primary-soft)] px-1 text-[0.625rem] font-semibold leading-4 text-[var(--brand-primary-text)] border border-[var(--brand-primary-border)]"
 									title={$i18n.t('Unread or waiting for approval')}
 								>
 									{unread.toLocaleString($i18n.language)}

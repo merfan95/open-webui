@@ -159,7 +159,7 @@
 	<aside
 		class={hideThumbs
 			? 'hidden'
-			: 'thumbnail-sidebar overflow-y-auto px-2 pt-3 pb-16 border-r border-base-50 dark:border-base-850/30 bg-transparent'}
+			: 'thumbnail-sidebar overflow-y-auto px-2 pt-3 pb-16 border-e border-base-50 dark:border-base-850/30 bg-transparent'}
 		aria-label={listLabel}
 	>
 		{#if thumbsLoading && thumbnails.length === 0}
@@ -171,13 +171,13 @@
 				<button
 					use:trackThumbnail={index}
 					type="button"
-					class="grid grid-cols-[20px_minmax(0,1fr)] items-start gap-2 w-full mb-3 p-0 text-left text-base-900 dark:text-base-100"
+					class="grid grid-cols-[20px_minmax(0,1fr)] items-start gap-2 w-full mb-3 p-0 text-start text-base-900 dark:text-base-100"
 					on:click={() => selectPage(index)}
 					aria-label="{itemLabel} {index + 1}"
 					aria-current={safePage === index ? 'true' : undefined}
 				>
 					<span
-						class="pt-1.5 text-[0.6875rem] font-medium text-right {safePage === index
+						class="pt-1.5 text-[0.6875rem] font-medium text-end {safePage === index
 							? 'text-base-400 dark:text-base-500'
 							: 'text-base-300/70 dark:text-base-700'}">{index + 1}</span
 					>

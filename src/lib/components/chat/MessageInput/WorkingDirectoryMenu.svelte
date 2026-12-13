@@ -18,8 +18,10 @@
 	import Check from '$lib/components/icons/Check.svelte';
 	import XMark from '$lib/components/icons/XMark.svelte';
 	import { machineIdOf } from '$lib/utils/machines';
+	import { flyX, isRtlDocument } from '$lib/utils/direction';
 
 	const i18n = getContext<any>('i18n');
+	$: isRtl = isRtlDocument($i18n?.language);
 	export let target: MachineTarget;
 	export let chatId: string | null = null;
 	export let userId: string;
@@ -187,9 +189,9 @@
 						aria-checked={selected}
 						disabled={saving || disabled}
 						title={path}
-						class="flex h-[1.6875rem] w-full items-center justify-between gap-2 rounded-xl pl-2 {selected
-							? 'pr-14'
-							: 'pr-8'} text-[0.8125rem] font-normal cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 {selected
+						class="flex h-[1.6875rem] w-full items-center justify-between gap-2 rounded-xl ps-2 {selected
+							? 'pe-14'
+							: 'pe-8'} text-[0.8125rem] font-normal cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 {selected
 							? 'bg-base-50/40 dark:bg-base-800/40'
 							: 'hover:bg-base-50/40 dark:hover:bg-base-800/40'}"
 						on:click={() => selectDirectory(path)}
@@ -200,15 +202,15 @@
 						</div>
 						{#if selected}
 							<Check
-								className="absolute right-2 size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
+								className="absolute end-2 size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
 								strokeWidth="2"
 							/>
 						{/if}
 					</button>
 					<div
 						class="absolute inset-y-0 {selected
-							? 'right-6'
-							: 'right-1'} flex items-center opacity-0 pointer-events-none transition-opacity group-hover/directory:opacity-100 group-hover/directory:pointer-events-auto group-focus-within/directory:opacity-100 group-focus-within/directory:pointer-events-auto"
+							? 'end-6'
+							: 'end-1'} flex items-center opacity-0 pointer-events-none transition-opacity group-hover/directory:opacity-100 group-hover/directory:pointer-events-auto group-focus-within/directory:opacity-100 group-focus-within/directory:pointer-events-auto"
 					>
 						<Tooltip content={$i18n.t('Open folder')} placement="top">
 							<button
@@ -248,12 +250,12 @@
 
 {#if inMenu}
 	{#if tab === ''}
-		<div in:fly={{ x: -20, duration: 150 }}>
+		<div in:fly={{ x: flyX(-20, isRtl), duration: 150 }}>
 			<button
 				type="button"
 				role="menuitem"
 				disabled={disabled || saving}
-				class="flex w-full min-w-0 gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal cursor-pointer rounded-xl text-left hover:bg-base-50/40 dark:hover:bg-base-800/40 disabled:cursor-not-allowed disabled:opacity-40"
+				class="flex w-full min-w-0 gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal cursor-pointer rounded-xl text-start hover:bg-base-50/40 dark:hover:bg-base-800/40 disabled:cursor-not-allowed disabled:opacity-40"
 				on:click={() => {
 					tab = 'directory';
 					search = '';
@@ -264,11 +266,14 @@
 				<span class="flex-1 truncate"
 					>{directory ? folderName(directory) : $i18n.t('Working Directory')}</span
 				>
-				<div class="text-base-500"><ChevronRight /></div>
+				<div class="text-base-500"><ChevronRight className="w-4 h-4 rtl:rotate-180" /></div>
 			</button>
 		</div>
 	{:else if tab === 'directory'}
-		<div class="flex min-h-0 flex-col overflow-hidden" in:fly={{ x: 20, duration: 150 }}>
+		<div
+			class="flex min-h-0 flex-col overflow-hidden"
+			in:fly={{ x: flyX(20, isRtl), duration: 150 }}
+		>
 			<button
 				role="menuitem"
 				class="flex w-full shrink-0 justify-between gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer rounded-xl hover:bg-base-50/40 dark:hover:bg-base-800/40"
@@ -276,7 +281,7 @@
 					tab = '';
 				}}
 			>
-				<ChevronLeft />
+				<ChevronLeft className="w-4 h-4 rtl:rotate-180" />
 				<div class="flex items-center w-full justify-between">
 					<div>{$i18n.t('Working Directory')}</div>
 				</div>
@@ -287,7 +292,7 @@
 		</div>
 	{/if}
 {:else}
-	<div data-working-directory-control class="flex items-center translate-x-0.5">
+	<div data-working-directory-control class="flex items-center ltr:translate-x-0.5 rtl:-translate-x-0.5">
 		<Dropdown
 			bind:show
 			align="start"

@@ -3,22 +3,26 @@
 	import { LinkPreview } from 'bits-ui';
 	import ChatPreview from './ChatPreview.svelte';
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
+	import { isRtlDocument, resolveHorizontalSide } from '$lib/utils/direction';
 
 	const i18n: any = getContext('i18n');
 	export let chatId = '';
 	export let title = '';
 	export let openPreview = false;
-	export let side: 'left' | 'right' | 'bottom' | 'top' = 'right';
+	export let side: 'left' | 'right' | 'bottom' | 'top' | 'inline-start' | 'inline-end' =
+		'inline-end';
 	export let align: 'start' | 'end' | 'center' = 'start';
 	export let sideOffset = 12;
 	let turnCount: number | null = null;
+
+	$: resolvedSide = resolveHorizontalSide(side, isRtlDocument($i18n?.language));
 </script>
 
 {#if openPreview}
 	<LinkPreview.Portal>
 		<LinkPreview.Content
 			class="z-[9999] hidden max-h-[min(17.5rem,calc(100vh-1.5rem))] w-[20rem] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl bg-base-0 shadow-[0_16px_40px_-28px_rgba(0,0,0,0.55)] ring-1 ring-base-1000/5 transition md:block dark:bg-base-850 dark:text-base-0 dark:ring-base-0/10"
-			{side}
+			side={resolvedSide}
 			{align}
 			{sideOffset}
 		>

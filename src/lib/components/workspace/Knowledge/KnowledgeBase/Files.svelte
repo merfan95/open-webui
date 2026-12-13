@@ -391,7 +391,7 @@
 {#snippet branch(id: string | null, depth: number)}
 	{#if creating && creating.parent === id}<div
 			class="flex h-7 items-center"
-			style:padding-left={`${26 + depth * 16}px`}
+			style:padding-inline-start={`${26 + depth * 16}px`}
 		>
 			<input
 				bind:this={createInput}

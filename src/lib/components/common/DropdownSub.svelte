@@ -2,6 +2,7 @@
 	import { flyAndScale } from '$lib/utils/transitions';
 	import DropdownMenu from '$lib/components/common/DropdownMenu.svelte';
 	import { settings } from '$lib/stores';
+	import { isRtlDocument } from '$lib/utils/direction';
 	import { tick } from 'svelte';
 
 	/** CSS classes for the sub-content container */
@@ -29,7 +30,8 @@
 		}
 
 		async function handleKeydown(event: KeyboardEvent) {
-			if (!['Enter', ' ', 'ArrowRight'].includes(event.key)) return;
+			const openKey = isRtlDocument() ? 'ArrowLeft' : 'ArrowRight';
+			if (!['Enter', ' ', openKey].includes(event.key)) return;
 
 			event.preventDefault();
 			await openSub(true);
@@ -52,6 +54,7 @@
 	function positionContent() {
 		if (!triggerEl || !contentEl) return;
 		const rect = triggerEl.getBoundingClientRect();
+		const rtl = isRtlDocument();
 
 		contentEl.style.position = 'fixed';
 		contentEl.style.zIndex = '99999';
@@ -73,10 +76,15 @@
 		// Measure the inner content width for positioning decisions
 		const contentWidth = innerContent?.offsetWidth || 200;
 		const rightSpace = window.innerWidth - rect.right;
+		const leftSpace = rect.left;
+		const openRight = rtl
+			? leftSpace < contentWidth + sideOffset && rightSpace > leftSpace
+			: rightSpace >= contentWidth + sideOffset || rightSpace > leftSpace;
 
-		if (rightSpace >= contentWidth + sideOffset) {
+		if (openRight) {
 			// Open to the right: position flush with trigger, bridge gap with left padding
-			contentEl.style.left = `${rect.right}px`;
+			const left = Math.min(rect.right, Math.max(16, window.innerWidth - contentWidth - sideOffset - 16));
+			contentEl.style.left = `${left}px`;
 			contentEl.style.right = 'auto';
 			contentEl.style.paddingLeft = `${sideOffset}px`;
 		} else {
@@ -84,7 +92,7 @@
 			// Neither side fits on narrow screens: overlap the menu to stay on screen
 			const right = Math.min(
 				window.innerWidth - rect.left,
-				window.innerWidth - contentWidth - sideOffset - 16
+				Math.max(16, window.innerWidth - contentWidth - sideOffset - 16)
 			);
 			contentEl.style.right = `${right}px`;
 			contentEl.style.left = 'auto';
@@ -138,7 +146,8 @@
 		element instanceof HTMLElement && element.matches('input, textarea, [contenteditable="true"]');
 
 	function handleContentKeydown(event: KeyboardEvent) {
-		if (['ArrowLeft', 'Home', 'End'].includes(event.key) && isTextField(event.target)) return;
+		if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key) && isTextField(event.target))
+			return;
 
 		if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) && contentEl) {
 			const items = [
@@ -158,7 +167,8 @@
 			return;
 		}
 
-		if (event.key !== 'Escape' && event.key !== 'ArrowLeft') return;
+		const closeKey = isRtlDocument() ? 'ArrowRight' : 'ArrowLeft';
+		if (event.key !== 'Escape' && event.key !== closeKey) return;
 
 		event.stopPropagation();
 		open = false;

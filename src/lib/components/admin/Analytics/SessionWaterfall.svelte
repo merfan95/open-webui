@@ -68,7 +68,7 @@
 				aria-hidden="true"
 			>
 				<span></span>
-				<div class="flex justify-between">
+				<div class="flex justify-between" dir="ltr">
 					{#if sequence}
 						<!-- {$i18n.t('Saved order')} -->
 						<span>1</span><span>{$i18n.t('Saved order')}</span><span>{bars.length}</span>
@@ -76,7 +76,7 @@
 						<span>0s</span><span>{duration(span / 2)}</span><span>{duration(span)}</span>
 					{/if}
 				</div>
-				<span class="text-right">{sequence ? $i18n.t('Count') : ''}</span>
+				<span class="text-end">{sequence ? $i18n.t('Count') : ''}</span>
 			</div>
 			{#each lanes as lane, laneIndex (laneIndex)}
 				{@const item = lane.entries[0].item}
@@ -90,7 +90,7 @@
 					<span class="truncate"
 						>{lane.name}{!sequence && item.status === 'failed' ? ` · ${status(item)}` : ''}</span
 					>
-					<div class="relative h-7" aria-hidden="true">
+					<div class="relative h-7" dir="ltr" aria-hidden="true">
 						{#each [0, 50, 100] as tick}<span
 								class="absolute inset-y-0 w-px bg-base-100 dark:bg-base-850/50"
 								style:left={`${tick}%`}
@@ -117,7 +117,7 @@
 							></span>
 						{/each}
 					</div>
-					<span class="text-right tabular-nums"
+					<span class="text-end tabular-nums"
 						>{sequence ? lane.entries.length : duration(elapsed(item))}</span
 					>
 				</div>

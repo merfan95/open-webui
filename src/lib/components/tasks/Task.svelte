@@ -211,13 +211,13 @@
 						class="truncate transition-colors hover:text-base-700 dark:hover:text-base-200"
 						>{task.folder?.name ?? ''}</a
 					>
-					<span aria-hidden="true">›</span>
+					<span class="inline-block rtl:rotate-180" aria-hidden="true">›</span>
 					<span class="tabular-nums">#{task.number}</span>
 					{#if editable}
 						<Dropdown align="start">
 							<button
 								type="button"
-								class="ml-1 flex size-6 items-center justify-center rounded-lg text-base-400 transition-colors hover:text-base-700 dark:text-base-500 dark:hover:text-base-300"
+								class="ms-1 flex size-6 items-center justify-center rounded-lg text-base-400 transition-colors hover:text-base-700 dark:text-base-500 dark:hover:text-base-300"
 								aria-label={$i18n.t('More')}
 							>
 								<MoreHorizontal className="size-3.5" />

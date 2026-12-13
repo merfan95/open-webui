@@ -2,6 +2,7 @@
 	import { flyAndScale } from '$lib/utils/transitions';
 	import { tick } from 'svelte';
 	import { mobile } from '$lib/stores';
+	import { isRtlDocument } from '$lib/utils/direction';
 
 	/** Whether the dropdown is open */
 	export let show = false;
@@ -177,7 +178,10 @@
 			resolvedMaxHeight = `min(${effectiveMaxHeight}, ${availableHeight}px)`;
 		}
 
-		if (align === 'end') {
+		const rtl = isRtlDocument();
+		const alignRight = rtl ? align === 'start' : align === 'end';
+
+		if (alignRight) {
 			let right = window.innerWidth - rect.right;
 			// Shift if overflowing left edge
 			const contentWidth = contentEl.offsetWidth || 0;
@@ -228,8 +232,10 @@
 		const preferredTop = openAbove
 			? rect.top - constrainedHeight - sideOffset
 			: rect.bottom + sideOffset;
+		const rtl = isRtlDocument();
+		const alignRight = rtl ? align === 'start' : align === 'end';
 		const contentWidth = Math.max(contentEl.scrollWidth || 0, contentEl.offsetWidth || 0);
-		const preferredLeft = align === 'end' && contentWidth ? rect.right - contentWidth : rect.left;
+		const preferredLeft = alignRight && contentWidth ? rect.right - contentWidth : rect.left;
 		const maxLeft = contentWidth ? viewportRight - contentWidth - pad : preferredLeft;
 
 		const top = Math.max(

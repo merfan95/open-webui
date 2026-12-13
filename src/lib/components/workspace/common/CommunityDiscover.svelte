@@ -19,7 +19,7 @@
 	</div>
 
 	<a
-		class="flex w-full cursor-pointer items-center justify-between gap-3 px-0 py-1 text-left transition"
+		class="flex w-full cursor-pointer items-center justify-between gap-3 px-0 py-1 text-start transition"
 		{href}
 		target="_blank"
 	>
@@ -32,6 +32,6 @@
 			</div>
 		</div>
 
-		<ChevronRight className="size-3.5 shrink-0 text-base-400 dark:text-base-600" />
+		<ChevronRight className="size-3.5 shrink-0 text-base-400 dark:text-base-600 rtl:rotate-180" />
 	</a>
 </div>

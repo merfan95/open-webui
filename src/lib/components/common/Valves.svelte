@@ -61,7 +61,7 @@
 					}}
 				>
 					{#if (valves[property] ?? null) === null}
-						<span class="ml-2 self-center">
+						<span class="ms-2 self-center">
 							{#if (displaySpec?.required ?? []).includes(property)}
 								{$i18n.t('None')}
 							{:else}
@@ -69,14 +69,14 @@
 							{/if}
 						</span>
 					{:else}
-						<span class="ml-2 self-center"> {$i18n.t('Custom')} </span>
+						<span class="ms-2 self-center"> {$i18n.t('Custom')} </span>
 					{/if}
 				</button>
 			</div>
 
 			{#if (valves[property] ?? null) !== null}
 				<!-- {valves[property]} -->
-				<div class="flex mt-0.5 mb-0.5 space-x-2">
+				<div class="flex mt-0.5 mb-0.5 gap-2">
 					<div class=" flex-1 min-w-0">
 						{#if displaySpec.properties[property]?.enum ?? null}
 							<select
@@ -104,7 +104,7 @@
 									{valves[property] ? $i18n.t('Enabled') : $i18n.t('Disabled')}
 								</div>
 
-								<div class=" pr-2">
+								<div class=" pe-2">
 									<Switch
 										ariaLabel={displaySpec.properties[property].title}
 										bind:state={valves[property]}
@@ -125,7 +125,7 @@
 								}}
 							/>
 						{:else if displaySpec.properties[property]?.input?.type === 'range'}
-							<div class="flex space-x-2">
+							<div class="flex gap-2">
 								<div class=" flex-1">
 									<input
 										type="range"
@@ -191,7 +191,7 @@
 									}}
 								/>
 							{:else if displaySpec.properties[property]?.input?.type === 'color'}
-								<div class="flex items-center space-x-2">
+								<div class="flex items-center gap-2">
 									<div class="relative size-6">
 										<input
 											type="color"
@@ -208,7 +208,7 @@
 
 									<input
 										type="text"
-										class="flex-1 rounded-lg py-2 text-sm dark:text-base-300 dark:bg-base-850 outline-hidden border border-base-100/30 dark:border-base-850/30"
+										class="flex-1 rounded-lg py-2 px-3 text-sm dark:text-base-300 dark:bg-base-850 outline-hidden border border-base-100/30 dark:border-base-850/30"
 										aria-label={displaySpec.properties[property].title}
 										placeholder={$i18n.t('Enter hex color (e.g. #FF0000)')}
 										bind:value={valves[property]}
@@ -235,7 +235,8 @@
 									{#if valves[property]}
 										<input
 											type="text"
-											class=" w-full rounded-lg py-1 text-left text-sm dark:text-base-300 dark:bg-base-850 outline-hidden border border-base-100/30 dark:border-base-850/30"
+											dir="ltr"
+											class=" w-full rounded-lg py-1 px-2 text-left text-sm dark:text-base-300 dark:bg-base-850 outline-hidden border border-base-100/30 dark:border-base-850/30"
 											aria-label={displaySpec.properties[property].title}
 											placeholder={$i18n.t('Enter coordinates (e.g. 51.505, -0.09)')}
 											bind:value={valves[property]}

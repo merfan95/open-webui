@@ -1,0 +1,75 @@
+{
+	"name": "شرکت تجارت الکترونیک و فناوری",
+	"shortName": "تجارت الکترونیک و فناوری",
+	"tagline": "دستیار هوشمند سازمانی",
+	"description": "پلتفرم هوشمند گفتگو، تحلیل داده و پشتیبانی سازمانی شرکت تجارت الکترونیک و فناوری با تمرکز بر سرعت، دقت و امنیت اطلاعات.",
+	"copyrightHolder": "شرکت تجارت الکترونیک و فناوری",
+	"website": "",
+	"assets": {
+		"favicon": "/static/favicon.png",
+		"faviconSvg": "/static/favicon.svg",
+		"logo": "/static/logo.png",
+		"splash": "/static/splash.png",
+		"splashDark": "/static/splash-dark.png"
+	},
+	"colors": {
+		"primary": "#D96B27",
+		"primaryHover": "#BF581A",
+		"primaryActive": "#A84B14",
+		"primaryLight": "#E68443",
+		"primaryText": "#B85116",
+		"primarySoft": "#FFF2E8",
+		"primarySoftHover": "#FFE5D1",
+		"primaryBorder": "#F3CFB3",
+		"primaryRing": "rgba(217, 107, 39, 0.30)",
+		"primaryTextOnBrand": "#FFFFFF",
+		"darkPrimary": "#E68342",
+		"darkPrimaryHover": "#EE965B",
+		"darkPrimaryActive": "#D97230",
+		"darkPrimaryText": "#F2A068",
+		"darkPrimarySoft": "rgba(230, 131, 66, 0.14)",
+		"darkPrimarySoftHover": "rgba(230, 131, 66, 0.22)",
+		"darkPrimaryBorder": "rgba(230, 131, 66, 0.32)",
+		"darkPrimaryRing": "rgba(230, 131, 66, 0.38)",
+		"darkPrimaryTextOnBrand": "#FFFFFF",
+		"themeColorLight": "#FCF8F4",
+		"themeColorDark": "#161210"
+	},
+	"login": {
+		"badge": "هوش مصنوعی",
+		"headline": "خوش آمدید",
+		"subheadline": "سریع، امن و هوشمند",
+		"highlights": [],
+		"footerText": "شرکت تجارت الکترونیک و فناوری"
+	},
+	"chat": {
+		"welcomeBadge": "آماده گفتگو",
+		"welcomeSubtitle": "هر پرسش، تحلیل یا ایده‌ای دارید بپرسید تا با هم پیش ببریم",
+		"starterPrompts": [
+			{
+				"id": "write",
+				"accent": "orange",
+				"title": ["نگارش و ویرایش حرفه‌ای", "ایمیل رسمی، گزارش مدیریتی یا متن دقیق"],
+				"content": "کمکم کن یک متن رسمی، شفاف و حرفه‌ای برای ارائه به تیم مدیریت بنویسم."
+			},
+			{
+				"id": "analyze",
+				"accent": "amber",
+				"title": ["تحلیل و خلاصه‌سازی اسناد", "استخراج نکات کلیدی و تصمیم‌های مهم"],
+				"content": "یک گزارش یا متن برایت می‌فرستم؛ نکات کلیدی، ریسک‌ها و پیشنهادهای اجرایی را استخراج کن."
+			},
+			{
+				"id": "code",
+				"accent": "teal",
+				"title": ["دستیار کدنویسی و دیباگ", "بررسی کد، رفع خطا و بهبود معماری"],
+				"content": "در بررسی، خطایابی و بهینه‌سازی ساختار این قطعه کد به من کمک کن."
+			},
+			{
+				"id": "plan",
+				"accent": "indigo",
+				"title": ["ایده‌پردازی و برنامه‌ریزی", "طراحی نقشه راه و چک‌لیست اجرایی"],
+				"content": "برای شروع یک پروژه جدید، یک نقشه راه گام‌به‌گام و چک‌لیست عملی طراحی کن."
+			}
+		]
+	}
+}

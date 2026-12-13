@@ -478,7 +478,7 @@
 							{summary || $i18n.t('Default')}
 						</span>
 						<ChevronRight
-							className={`size-3 text-base-400 transition-transform ${showAdvanced ? 'rotate-90' : ''}`}
+							className={`size-3 text-base-400 transition-transform ${showAdvanced ? 'rotate-90' : 'rtl:rotate-180'}`}
 						/>
 					</button>
 

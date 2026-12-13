@@ -1,22 +1,28 @@
 <script lang="ts">
 	import DOMPurify from 'dompurify';
 
-	import { onDestroy, tick } from 'svelte';
+	import { getContext, onDestroy, tick } from 'svelte';
 
 	import { settings } from '$lib/stores';
+	import {
+		isRtlDocument,
+		resolveTooltipPlacement,
+		type TooltipPlacement
+	} from '$lib/utils/direction';
 
 	import tippy, {
 		type Instance as TippyInstance,
-		type Placement as TippyPlacement,
 		type Props as TippyProps
 	} from 'tippy.js';
+
+	const i18n = getContext<any>('i18n');
 
 	export let elementId = '';
 
 	export let as = 'div';
 	export let className = 'flex';
 
-	export let placement: TippyPlacement = 'top';
+	export let placement: TooltipPlacement = 'top';
 	export let content = `I'm a tooltip!`;
 	export let touch = true;
 	export let theme = '';
@@ -40,6 +46,9 @@
 		}
 	}
 
+	$: rtl = isRtlDocument($i18n?.language);
+	$: resolvedPlacement = resolveTooltipPlacement(tippyOptions?.placement ?? placement, rtl);
+
 	$: interactiveProps = interactive
 		? { interactive: true, aria: { expanded: false } }
 		: ($settings?.highContrastMode ?? false)
@@ -50,7 +59,7 @@
 				}
 			: { interactive: false };
 
-	$: tooltipInstance?.setProps(interactiveProps);
+	$: tooltipInstance?.setProps({ ...interactiveProps, placement: resolvedPlacement });
 
 	$: if (activated && tooltipElement && (content || elementId)) {
 		let tooltipContent: string | Element | DocumentFragment | null = null;
@@ -72,7 +81,6 @@
 			if (content) {
 				tooltipInstance = tippy(tooltipElement, {
 					content: tooltipContent ?? '',
-					placement,
 					allowHTML,
 					touch,
 					trigger: 'mouseenter focusin',
@@ -110,7 +118,8 @@
 							}
 						}
 					],
-					...tippyOptions
+					...tippyOptions,
+					placement: resolvedPlacement
 				});
 			}
 		}

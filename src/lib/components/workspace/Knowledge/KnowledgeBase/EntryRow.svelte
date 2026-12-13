@@ -72,7 +72,7 @@
 	class="flex h-7 min-w-0 items-center rounded-xl {active || dragOver
 		? 'bg-base-100 dark:bg-base-0/8'
 		: ''}"
-	style:padding-left={`${8 + depth * 16}px`}
+	style:padding-inline-start={`${8 + depth * 16}px`}
 	role="presentation"
 	on:dragover={(event) => {
 		if (accepts(event)) {
@@ -101,12 +101,15 @@
 	<button
 		type="button"
 		data-knowledge-entry
-		class="flex h-full min-w-0 flex-1 items-center gap-1.5 pr-1 text-left text-xs"
+		class="flex h-full min-w-0 flex-1 items-center gap-1.5 pe-1 text-start text-xs"
 		title={details || name}
 		aria-expanded={directory ? expanded : undefined}
 		on:keydown={(event) => {
 			if (renaming || !directory) return;
-			if ((event.key === 'ArrowRight' && !expanded) || (event.key === 'ArrowLeft' && expanded)) {
+			const isRtl = getComputedStyle(event.currentTarget).direction === 'rtl';
+			const expandKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+			const collapseKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+			if ((event.key === expandKey && !expanded) || (event.key === collapseKey && expanded)) {
 				event.preventDefault();
 				onOpen();
 			}
@@ -121,9 +124,11 @@
 			if (!renaming && item.id && status !== 'uploading') onOpen();
 		}}
 	>
-		{#if directory}<Icon name={expanded ? 'chevron-down' : 'chevron-right'} size={12} />{:else}<span
-				class="w-3 shrink-0"
-			></span>{/if}
+		{#if directory}<Icon
+				name={expanded ? 'chevron-down' : 'chevron-right'}
+				size={12}
+				class={expanded ? '' : 'rtl:rotate-180'}
+			/>{:else}<span class="w-3 shrink-0"></span>{/if}
 		{#if pending}<Spinner className="size-3.5 shrink-0" />{:else}<FileTypeIcon
 				{name}
 				type={directory ? 'directory' : 'file'}
@@ -151,7 +156,7 @@
 				on:blur={rename}
 			/>
 		{:else}<span class="min-w-0 flex-1 truncate"
-				>{name}{#if search && file.directory_path}<span class="ml-1 text-base-400"
+				>{name}{#if search && file.directory_path}<span class="ms-1 text-base-400"
 						>{file.directory_path}</span
 					>{/if}</span
 			>{/if}
@@ -171,7 +176,7 @@
 			><button
 				type="button"
 				aria-label={$i18n.t('More')}
-				class="mr-1 flex size-5 shrink-0 items-center justify-center text-base-400"
+				class="me-1 flex size-5 shrink-0 items-center justify-center text-base-400"
 				><Icon name="three-dots" size={12} /></button
 			>
 			<div slot="content">

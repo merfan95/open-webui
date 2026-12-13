@@ -971,12 +971,12 @@
 			}}
 			accessRoles={['read', 'write']}
 		/>
-		<div class="flex min-h-7 shrink-0 items-center justify-between gap-2 pr-0.5">
+		<div class="flex min-h-7 shrink-0 items-center justify-between gap-2 pe-0.5">
 			<button
 				type="button"
 				class="flex h-6 w-fit shrink-0 items-center gap-1 whitespace-nowrap rounded-md text-xs text-base-400 hover:text-base-700 dark:text-base-600 dark:hover:text-base-300"
 				on:click={() => goto('/workspace/knowledge')}
-				><ChevronLeft className="size-3" strokeWidth="2" />{$i18n.t('Back')}</button
+				><ChevronLeft className="size-3 rtl:rotate-180" strokeWidth="2" />{$i18n.t('Back')}</button
 			>
 			<!-- Previous file count label: {$i18n.t('{{COUNT}} files')} -->
 			<div class="flex items-center gap-2">

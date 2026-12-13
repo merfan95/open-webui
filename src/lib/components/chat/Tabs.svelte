@@ -138,8 +138,10 @@
 		isTemporaryChatId
 	} from '$lib/utils/chatId';
 	import { getChatView } from '$lib/apis/chats/view';
+	import { isRtlDocument } from '$lib/utils/direction';
 
 	const i18n = getContext<any>('i18n');
+	$: isRtl = isRtlDocument($i18n?.language);
 	const appLayout = getContext<AppLayoutContext | undefined>('appLayout');
 
 	export let chatHistory: any = { messages: {}, currentId: null };
@@ -1577,15 +1579,17 @@
 		if (event.altKey && event.shiftKey && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
 			event.preventDefault();
 			const tabIndex = groupByTabId[tabs.activeId].tabIds.indexOf(tabs.activeId);
-			tabs = moveTab(tabs, tabs.activeId, tabIndex + (event.key === 'ArrowLeft' ? -1 : 1));
+			const delta = event.key === 'ArrowLeft' ? (isRtl ? 1 : -1) : isRtl ? -1 : 1;
+			tabs = moveTab(tabs, tabs.activeId, tabIndex + delta);
 			await tick();
 			document.getElementById(toTabDomId(tabs.activeId))?.focus();
 			return;
 		}
 		let next = index;
-		if (event.key === 'ArrowRight') next = (index + 1) % group.tabIds.length;
+		if (event.key === 'ArrowRight')
+			next = (index + (isRtl ? -1 : 1) + group.tabIds.length) % group.tabIds.length;
 		else if (event.key === 'ArrowLeft')
-			next = (index - 1 + group.tabIds.length) % group.tabIds.length;
+			next = (index + (isRtl ? 1 : -1) + group.tabIds.length) % group.tabIds.length;
 		else if (event.key === 'Home') next = 0;
 		else if (event.key === 'End') next = group.tabIds.length - 1;
 		else return;
@@ -2219,7 +2223,7 @@
 			>
 				{viewError}
 				<button
-					class="underline ml-2"
+					class="underline ms-2"
 					on:click={() => {
 						if (viewState.status === 'attachFailed')
 							void attachChatViewTo(viewState.chatId).catch(() => {});
@@ -2240,7 +2244,7 @@
 		{#if fullWidth && viewReady && !chatLoading}
 			<button
 				type="button"
-				class="absolute right-2 top-1 z-20 flex size-7 items-center justify-center rounded-lg text-base-500 hover:bg-base-50/40 dark:text-base-400 dark:hover:bg-base-800/40 disabled:opacity-30 pointer-events-auto"
+				class="absolute end-2 top-1 z-20 flex size-7 items-center justify-center rounded-lg text-base-500 hover:bg-base-50/40 dark:text-base-400 dark:hover:bg-base-800/40 disabled:opacity-30 pointer-events-auto"
 				aria-label={$i18n.t('Split screen')}
 				title={[
 					$i18n.t('Split screen'),
@@ -2673,8 +2677,10 @@
 		data-panel-tab-bar
 		class="flex h-9 items-center px-1.5 {fullWidth &&
 		layoutRects.groups[group.id]?.top === 0 &&
-		layoutRects.groups[group.id].left + layoutRects.groups[group.id].width > 0.999
-			? 'pr-10'
+		(isRtl
+			? layoutRects.groups[group.id].left < 0.001
+			: layoutRects.groups[group.id].left + layoutRects.groups[group.id].width > 0.999)
+			? 'pe-10'
 			: ''} gap-1 shrink-0 pointer-events-auto select-none col-start-1 row-start-1 min-w-0 z-10"
 	>
 		<div class="flex items-center gap-0.5 flex-1 min-w-0 py-0.5">
@@ -2697,7 +2703,7 @@
 						return;
 					const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? strip.clientWidth : 1;
 					event.preventDefault();
-					strip.scrollLeft += event.deltaY * unit;
+					strip.scrollLeft += (isRtl ? -1 : 1) * event.deltaY * unit;
 				}}
 			>
 				{#each group.tabIds.map((id) => tabs.tabs.find((tab) => tab.id === id)!) as tab (tab.id)}
@@ -2951,7 +2957,8 @@
 	<MobileSwipePanel
 		open={!!$showTabs}
 		enabled={$mobile}
-		side="right"
+		side={isRtl ? 'left' : 'right'}
+		unmountOnClose
 		blocked={$showSidebar}
 		startTarget="#chat-container"
 		width={viewportWidth}
@@ -2968,7 +2975,7 @@
 				onRequestClose={() => showTabs.set(false)}
 				panelStyle={$mobile ? panelStyle : ''}
 				backdropStyle={$mobile ? backdropStyle : ''}
-				swipeSide={$mobile ? 'right' : undefined}
+				swipeSide={$mobile ? (isRtl ? 'left' : 'right') : undefined}
 				className="min-h-[100dvh] !bg-base-0 dark:!bg-base-900"
 			>
 				<div use:preservePanel bind:this={panelTarget} class="h-[100dvh] flex flex-col"></div>

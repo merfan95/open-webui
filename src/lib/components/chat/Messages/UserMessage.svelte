@@ -167,7 +167,10 @@
 			? 'my-2'
 			: 'mb-2'
 		: ''}"
-	dir={$settings.chatDirection}
+	dir={($settings?.chatDirection ?? '').toLowerCase() === 'ltr' ||
+	($settings?.chatDirection ?? '').toLowerCase() === 'rtl'
+		? $settings.chatDirection.toLowerCase()
+		: undefined}
 	id="message-{message.id}"
 	style="scroll-margin-top: 3rem;"
 >
@@ -186,7 +189,7 @@
 			</ProfilePreview>
 		</div>
 	{/if}
-	<div class="flex-auto w-0 max-w-full {isInternalMessage(message) ? '' : 'pl-1'}">
+	<div class="flex-auto w-0 max-w-full {isInternalMessage(message) ? '' : 'ps-1'}">
 		{#if !compactPreview && (!chatBubble || !isOwn) && !isInternalMessage(message)}
 			<div class={chatBubble ? 'mb-1 ps-2 text-xs text-base-400 dark:text-base-500' : ''}>
 				{#if chatBubble}
@@ -206,7 +209,10 @@
 				{#if message.files}
 					<div
 						class="mb-1 w-full flex flex-col justify-end overflow-x-auto gap-1 flex-wrap"
-						dir={$settings?.chatDirection ?? 'auto'}
+						dir={($settings?.chatDirection ?? '').toLowerCase() === 'ltr' ||
+						($settings?.chatDirection ?? '').toLowerCase() === 'rtl'
+							? $settings.chatDirection.toLowerCase()
+							: undefined}
 					>
 						{#each message.files as file}
 							{@const fileUrl =
@@ -257,7 +263,7 @@
 												imageClassName=" size-14 rounded-xl object-cover"
 											/>
 										</div>
-										<div class=" absolute -top-1 -right-1">
+										<div class=" absolute -top-1 -end-1">
 											<button
 												aria-label={$i18n.t('Remove file')}
 												class=" bg-base-0 text-base-1000 border border-base-0 rounded-full {($settings?.highContrastMode ??
@@ -369,7 +375,7 @@
 
 							<button
 								id="confirm-edit-message-button"
-								class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
+								class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--brand-primary)] px-2.5 text-xs font-medium text-[var(--brand-on-primary)] transition hover:bg-[var(--brand-primary-hover)] disabled:opacity-60"
 								on:click={() => {
 									editMessageConfirmHandler();
 								}}
@@ -394,7 +400,7 @@
 					>
 						<div
 							class="rounded-3xl {chatBubble
-								? `max-w-[90%] px-4 py-1.5  bg-base-50 dark:bg-base-850 ${
+								? `max-w-[90%] px-4 py-1.5 bg-[#FFF3EA] border border-[#F5D6BE]/70 dark:bg-[#2A1D15] dark:border-[#E68342]/20 ${
 										message.files ? (isOwn ? 'rounded-se-lg' : 'rounded-ss-lg') : ''
 									}`
 								: ' w-full'}"
@@ -432,7 +438,10 @@
 											content_hash: contentHash(message.content ?? ''),
 											enabled: !!chatId
 										}}
-										dir={$settings?.chatDirection ?? 'auto'}
+										dir={($settings?.chatDirection ?? '').toLowerCase() === 'ltr' ||
+										($settings?.chatDirection ?? '').toLowerCase() === 'rtl'
+											? $settings.chatDirection.toLowerCase()
+											: 'auto'}
 									>
 										{message.content}
 									</div>
@@ -455,15 +464,15 @@
 				>
 					{#if message.timestamp}
 						<Tooltip
-							className="flex self-center {chatBubble && isOwn ? 'mr-1' : 'order-last'}"
+							className="flex self-center {chatBubble && isOwn ? 'me-1' : 'order-last'}"
 							content={formatMessageTimestampFull(message.timestamp * 1000, $i18n.language)}
 							placement="bottom"
 						>
 							<time
 								datetime={new Date(message.timestamp * 1000).toISOString()}
 								class="{compactPreview ? '' : 'hover-reveal'} {chatBubble && isOwn
-									? 'mr-1'
-									: 'ml-1 shrink-0 whitespace-nowrap'} text-[0.6875rem] tabular-nums text-base-400 dark:text-base-600 select-none"
+									? 'me-1'
+									: 'ms-1 shrink-0 whitespace-nowrap'} text-[0.6875rem] tabular-nums text-base-400 dark:text-base-600 select-none"
 							>
 								{formatMessageTimestamp(message.timestamp * 1000, $i18n.language)}
 							</time>

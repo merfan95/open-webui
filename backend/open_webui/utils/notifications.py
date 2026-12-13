@@ -339,37 +339,34 @@ def _notification_webhook_content(event: Any) -> tuple[str, str, dict[str, Any],
     return str(title), message, event.model_dump(), message if title else None
 
 
-# LICENSE covers this Open WebUI notification identifier.
-# Do not alter, remove, obscure, or replace it except as LICENSE permits:
-# https://docs.openwebui.com/license.
-async def test_target(user_id: str, target_id: str, app_name: str = 'Open WebUI') -> dict[str, Any]:
+async def test_target(user_id: str, target_id: str, app_name: Optional[str] = None) -> dict[str, Any]:
+    from open_webui.env import WEBUI_NAME
+
+    resolved_name = app_name or WEBUI_NAME
     notifications = await _load_notifications(user_id)
     target = _find_target(notifications, target_id)
     if not target:
         raise ValueError('Notification target not found')
     await _send_webhook(
-        app_name,
+        resolved_name,
         target,
-        # LICENSE covers this Open WebUI notification copy.
-        # Do not alter, remove, obscure, or replace it except as LICENSE permits:
-        # https://docs.openwebui.com/license.
-        'This is a test notification from Open WebUI.',
+        f'This is a test notification from {resolved_name}.',
         {'action': 'test', 'user_id': user_id},
         'Test notification',
     )
     return {'ok': True}
 
 
-# LICENSE covers this Open WebUI notification identifier.
-# Do not alter, remove, obscure, or replace it except as LICENSE permits:
-# https://docs.openwebui.com/license.
 async def notify_target(
     user_id: str,
     message: str,
     target: str = '',
     title: str = '',
-    app_name: str = 'Open WebUI',
+    app_name: Optional[str] = None,
 ) -> dict[str, Any]:
+    from open_webui.env import WEBUI_NAME
+
+    resolved_name = app_name or WEBUI_NAME
     notifications = await _load_notifications(user_id)
     item = _find_target(notifications, target)
     if not item:
@@ -377,7 +374,7 @@ async def notify_target(
     if not item.get('enabled', True):
         raise ValueError('Notification target is disabled')
     await _send_webhook(
-        app_name,
+        resolved_name,
         item,
         message,
         {'action': 'notify', 'user_id': user_id, 'message': message, 'title': title},
@@ -387,6 +384,8 @@ async def notify_target(
 
 
 async def dispatch_notification_event(app: Any, event: Any) -> None:
+    from open_webui.env import WEBUI_NAME
+
     if event.event not in VALID_EVENTS:
         return
 
@@ -398,11 +397,12 @@ async def dispatch_notification_event(app: Any, event: Any) -> None:
         chat_id = data.get('chat_id') or (event.subject or {}).get('id')
         if event.event == CALENDAR_ALERT_EVENT or (chat_id and not str(chat_id).startswith('local:')):
             path = '/calendar' if event.event == CALENDAR_ALERT_EVENT else '/c/' + quote(str(chat_id), safe='')
-            title = str(data.get('title') or event.message or 'Open WebUI')
+            app_title = getattr(getattr(app, 'state', None), 'WEBUI_NAME', WEBUI_NAME)
+            title = str(data.get('title') or event.message or app_title)
             body = str(data.get('message') or '')
             body = re.sub(r'<details\b[^>]*>.*?</details>', '', body, flags=re.DOTALL | re.IGNORECASE)
             try:
-                await notify(data.get('user_id'), event.id, f'{title} / Open WebUI', body, path)
+                await notify(data.get('user_id'), event.id, f'{title} / {app_title}', body, path)
             except Exception:
                 log.exception('Tether notification delivery failed for event %s', event.id)
 
@@ -411,10 +411,7 @@ async def dispatch_notification_event(app: Any, event: Any) -> None:
 
     from open_webui.events import event_user_ids
 
-    # LICENSE covers this Open WebUI notification identifier.
-    # Do not alter, remove, obscure, or replace it except as LICENSE permits:
-    # https://docs.openwebui.com/license.
-    app_name = getattr(getattr(app, 'state', None), 'WEBUI_NAME', 'Open WebUI')
+    app_name = getattr(getattr(app, 'state', None), 'WEBUI_NAME', WEBUI_NAME)
     for user_id in event_user_ids(event):
         try:
             notifications = await _load_notifications(user_id)

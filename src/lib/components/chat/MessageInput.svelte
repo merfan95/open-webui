@@ -2212,20 +2212,20 @@
 							id={inputId === 'chat-input' ? 'message-input-container' : `${inputId}-wrapper`}
 							data-composer-id={inputId}
 							inert={disabled && !isActive}
-							class="flex-1 flex flex-col relative w-full shadow-[0_6px_24px_-4px_rgba(0,0,0,0.1)] rounded-3xl border {$temporary
-								? 'border-dashed border-base-300/70 dark:border-base-700/70'
-								: ' border-base-200/60 dark:border-base-800/40'} {($settings?.highContrastMode ??
+							class="flex-1 flex flex-col relative w-full shadow-[0_12px_36px_-12px_rgba(185,85,25,0.16),0_2px_8px_-2px_rgba(31,25,21,0.05)] dark:shadow-[0_14px_38px_-12px_rgba(0,0,0,0.55)] rounded-3xl border {$temporary
+								? 'border-dashed border-[var(--brand-primary-border)]'
+								: 'border-[#E6D5C6]/90 dark:border-[#3B2F27]/85'} {($settings?.highContrastMode ??
 							false)
-								? 'focus-within:outline focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-blue-500 [&_.ProseMirror:focus-visible]:outline-none!'
-								: ''} {disabled && !isActive
+								? 'focus-within:outline focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-[var(--brand-primary)] [&_.ProseMirror:focus-visible]:outline-none!'
+								: 'focus-within:border-[var(--brand-primary-border)] focus-within:ring-2 focus-within:ring-[var(--brand-ring)]'} {disabled &&
+							!isActive
 								? 'opacity-60'
-								: ''} transition px-0.5 bg-base-0/80 dark:bg-[color-mix(in_oklab,var(--color-base-850)_55%,var(--color-base-900))]/90 backdrop-blur-md dark:text-base-100"
-							dir={$settings?.chatDirection ?? 'auto'}
+								: ''} transition px-0.5 bg-white/95 dark:bg-[#211B17]/95 backdrop-blur-md dark:text-base-100"
 						>
 							{#if atSelectedModel !== undefined}
-								<div class="px-2.5 pt-2.5 text-left w-full flex flex-col z-10">
+								<div class="px-2.5 pt-2.5 text-start w-full flex flex-col z-10">
 									<div class="flex items-center justify-between w-full">
-										<div class="pl-[0.0625rem] flex items-center gap-2 text-sm dark:text-base-500">
+										<div class="ps-[0.0625rem] flex items-center gap-2 text-sm dark:text-base-500">
 											<img
 												alt={$i18n.t('model profile')}
 												class="size-3.5 max-w-[1.75rem] object-cover rounded"
@@ -2254,7 +2254,10 @@
 							{#if files.length > 0}
 								<div
 									class="mx-2 mt-2 pb-1 flex items-center flex-wrap gap-1.5"
-									dir={$settings?.chatDirection ?? 'auto'}
+									dir={($settings?.chatDirection ?? '').toLowerCase() === 'ltr' ||
+									($settings?.chatDirection ?? '').toLowerCase() === 'rtl'
+										? $settings.chatDirection.toLowerCase()
+										: undefined}
 								>
 									{#each files as file, fileIdx}
 										{#if file.type === 'image' || isRasterImageContentType(file?.content_type)}
@@ -2271,7 +2274,7 @@
 													/>
 													{#if selectedModelIds.length !== visionCapableModels.length}
 														<Tooltip
-															className=" absolute top-1 left-1"
+															className=" absolute top-1 start-1"
 															content={$i18n.t('{{ models }}', {
 																models: selectedModelIds
 																	.filter((id) => !visionCapableModels.includes(id))
@@ -2294,7 +2297,7 @@
 														</Tooltip>
 													{/if}
 												</div>
-												<div class=" absolute -top-1 -right-1">
+												<div class=" absolute -top-1 -end-1">
 													<button
 														class=" bg-base-0 text-base-1000 border border-base-0 rounded-full {($settings?.highContrastMode ??
 														false)
@@ -2358,7 +2361,7 @@
 								{#if prompt.split('\n').length > 2}
 									<button
 										type="button"
-										class="absolute top-2.5 right-3 z-20 p-1 rounded-lg hover:bg-base-100/50 dark:hover:bg-base-800/50"
+										class="absolute top-2.5 end-3 z-20 p-1 rounded-lg hover:bg-base-100/50 dark:hover:bg-base-800/50"
 										aria-label={$i18n.t('Expand input')}
 										on:click={() => {
 											showInputModal = true;
@@ -2369,12 +2372,16 @@
 								{/if}
 
 								<div
-									class="scrollbar-hidden rtl:text-right ltr:text-left bg-transparent dark:text-base-100 outline-hidden w-full pb-0.5 px-1 resize-none h-fit max-h-96 overflow-auto {files.length ===
+									class="scrollbar-hidden text-start bg-transparent dark:text-base-100 outline-hidden w-full pb-0.5 px-1 resize-none h-fit max-h-96 overflow-auto {files.length ===
 									0
 										? atSelectedModel !== undefined
 											? 'pt-1'
 											: 'pt-2'
 										: ''}"
+									dir={($settings?.chatDirection ?? '').toLowerCase() === 'ltr' ||
+									($settings?.chatDirection ?? '').toLowerCase() === 'rtl'
+										? $settings.chatDirection.toLowerCase()
+										: undefined}
 									id={`${inputId}-container`}
 									on:input={handleTypingInput}
 								>
@@ -2565,8 +2572,8 @@
 								</div>
 							</div>
 
-							<div class=" flex justify-between mt-0.5 mb-2 mx-0.5 max-w-full" dir="ltr">
-								<div class="ml-1 self-end flex items-center">
+							<div class=" flex justify-between mt-0.5 mb-2 mx-0.5 max-w-full">
+								<div class="ms-1 self-end flex items-center">
 									<InputMenu
 										bind:show={showInputMenu}
 										bind:tab={inputMenuTab}
@@ -2743,7 +2750,7 @@
 									class="flex flex-1 items-center min-w-0 overflow-x-auto scrollbar-none"
 								>
 									{#if selectedModelIds.length === 1 && ($models ?? []).find((m) => m.id === selectedModelIds[0])?.has_user_valves && ($_user?.role === 'admin' || ($_user?.permissions?.chat?.valves ?? true))}
-										<div class="ml-1 flex gap-1.5 shrink-0">
+										<div class="ms-1 flex gap-1.5 shrink-0">
 											<Tooltip content={$i18n.t('Valves')} placement="top">
 												<button
 													type="button"
@@ -2762,7 +2769,7 @@
 										</div>
 									{/if}
 
-									<div class="ml-1 flex gap-1.5 shrink-0">
+									<div class="ms-1 flex gap-1.5 shrink-0">
 										{#if showInputSelections && (selectedToolIds ?? []).length > 0 && $visibleControls['chat.selected_tools']}
 											<Tooltip
 												content={$i18n.t('{{COUNT}} Available Tools', {
@@ -2840,7 +2847,7 @@
 														class="group p-[0.375rem] flex gap-1.5 items-center text-sm rounded-full transition-colors duration-300 focus:outline-hidden max-w-full overflow-hidden {selectedFilterIds.includes(
 															filterId
 														)
-															? 'text-sky-500 dark:text-sky-300 bg-sky-50 hover:bg-sky-100 dark:bg-sky-400/10 dark:hover:bg-sky-600/10 border border-sky-200/40 dark:border-sky-500/20'
+															? 'text-[var(--brand-primary-text)] bg-[var(--brand-primary-soft)] hover:bg-[var(--brand-primary-soft-hover)] border border-[var(--brand-primary-border)]'
 															: 'bg-transparent text-base-600 dark:text-base-300 hover:bg-base-50 dark:hover:bg-base-800 '} capitalize"
 													>
 														{#if filter?.icon}
@@ -2889,7 +2896,7 @@
 													type="button"
 													class="group p-[0.375rem] flex gap-1.5 items-center text-sm rounded-full transition-colors duration-300 focus:outline-hidden max-w-full overflow-hidden {webSearchEnabled ||
 													($settings?.webSearch ?? false) === 'always'
-														? ' text-sky-500 dark:text-sky-300 bg-sky-50 hover:bg-sky-100 dark:bg-sky-400/10 dark:hover:bg-sky-600/10 border border-sky-200/40 dark:border-sky-500/20'
+														? 'text-[var(--brand-primary-text)] bg-[var(--brand-primary-soft)] hover:bg-[var(--brand-primary-soft-hover)] border border-[var(--brand-primary-border)]'
 														: 'bg-transparent text-base-600 dark:text-base-300 hover:bg-base-50 dark:hover:bg-base-800 '}"
 												>
 													<GlobeAlt className="size-4" strokeWidth="1.75" />
@@ -2910,7 +2917,7 @@
 														(imageGenerationEnabled = !imageGenerationEnabled)}
 													type="button"
 													class="group p-[0.375rem] flex gap-1.5 items-center text-sm rounded-full transition-colors duration-300 focus:outline-hidden max-w-full overflow-hidden {imageGenerationEnabled
-														? ' text-sky-500 dark:text-sky-300 bg-sky-50 hover:bg-sky-100 dark:bg-sky-400/10 dark:hover:bg-sky-700/10 border border-sky-200/40 dark:border-sky-500/20'
+														? 'text-[var(--brand-primary-text)] bg-[var(--brand-primary-soft)] hover:bg-[var(--brand-primary-soft-hover)] border border-[var(--brand-primary-border)]'
 														: 'bg-transparent text-base-600 dark:text-base-300 hover:bg-base-50 dark:hover:bg-base-800 '}"
 												>
 													<Photo className="size-4" strokeWidth="1.75" />
@@ -2931,7 +2938,7 @@
 														(videoGenerationEnabled = !videoGenerationEnabled)}
 													type="button"
 													class="group p-[0.375rem] flex gap-1.5 items-center text-sm rounded-full transition-colors duration-300 focus:outline-hidden max-w-full overflow-hidden {videoGenerationEnabled
-														? ' text-sky-500 dark:text-sky-300 bg-sky-50 hover:bg-sky-100 dark:bg-sky-400/10 dark:hover:bg-sky-700/10 border border-sky-200/40 dark:border-sky-500/20'
+														? 'text-[var(--brand-primary-text)] bg-[var(--brand-primary-soft)] hover:bg-[var(--brand-primary-soft-hover)] border border-[var(--brand-primary-border)]'
 														: 'bg-transparent text-base-600 dark:text-base-300 hover:bg-base-50 dark:hover:bg-base-800 '}"
 												>
 													<VideoCamera className="size-4" strokeWidth="1.75" />
@@ -2950,7 +2957,7 @@
 														(codeInterpreterEnabled = !codeInterpreterEnabled)}
 													type="button"
 													class=" group p-[0.375rem] flex gap-1.5 items-center text-sm transition-colors duration-300 max-w-full overflow-hidden {codeInterpreterEnabled
-														? ' text-sky-500 dark:text-sky-300 bg-sky-50 hover:bg-sky-100 dark:bg-sky-400/10 dark:hover:bg-sky-700/10 border border-sky-200/40 dark:border-sky-500/20'
+														? 'text-[var(--brand-primary-text)] bg-[var(--brand-primary-soft)] hover:bg-[var(--brand-primary-soft-hover)] border border-[var(--brand-primary-border)]'
 														: 'bg-transparent text-base-600 dark:text-base-300 hover:bg-base-50 dark:hover:bg-base-800 '} {($settings?.highContrastMode ??
 													false)
 														? 'm-1'
@@ -2993,7 +3000,7 @@
 									</div>
 								</div>
 
-								<div class="self-end flex space-x-1 mr-1 min-w-0 gap-[0.03125rem]">
+								<div class="self-end flex space-x-1 me-1 min-w-0 gap-[0.03125rem]">
 									{#if $models !== null}
 										<div class="flex min-w-0 max-w-[10rem] items-center sm:max-w-[13rem]">
 											<ModelSelector
@@ -3004,7 +3011,7 @@
 												showSetDefault={!history?.currentId}
 												placement="auto"
 												align="end"
-												triggerClassName="items-center gap-1.5 rounded-lg pl-2 pr-1.5 py-1 text-[0.8125rem] font-normal text-base-600 transition-colors duration-100 hover:bg-base-50/40 hover:text-base-700 dark:text-base-300 dark:hover:bg-base-800/40 dark:hover:text-base-200"
+												triggerClassName="items-center gap-1.5 rounded-xl bg-[var(--brand-primary-soft)]/55 border border-[var(--brand-primary-border)]/50 ps-2.5 pe-2 py-1 text-[0.8125rem] font-medium text-[var(--brand-primary-text)] transition-colors duration-150 hover:bg-[var(--brand-primary-soft)]"
 											/>
 										</div>
 									{/if}
@@ -3049,7 +3056,7 @@
 														id={inputId === 'chat-input'
 															? 'voice-input-button'
 															: `${inputId}-voice-input-button`}
-														class=" text-base-600 dark:text-base-300 hover:text-base-700 dark:hover:text-base-200 transition rounded-full p-1.5 self-center mr-0.5"
+														class=" text-base-600 dark:text-base-300 hover:text-base-700 dark:hover:text-base-200 transition rounded-full p-1.5 self-center me-0.5"
 														type="button"
 														on:click={async () => {
 															try {
@@ -3092,7 +3099,7 @@
 													content={callActive ? $i18n.t('Call in progress') : $i18n.t('Voice mode')}
 												>
 													<button
-														class=" bg-base-1000 text-base-0 hover:bg-base-900 dark:bg-base-0 dark:text-base-1000 dark:hover:bg-base-100 transition rounded-full p-[0.3125rem] self-center"
+														class="bg-[var(--brand-primary)] text-[var(--brand-on-primary)] hover:bg-[var(--brand-primary-hover)] transition rounded-full p-[0.3125rem] self-center"
 														class:call-active={callActive}
 														type="button"
 														on:click={async () => {
@@ -3167,7 +3174,7 @@
 															: `${inputId}-send-message-button`}
 														aria-label={$i18n.t('Send message')}
 														class="{!(prompt === '' && files.length === 0)
-															? 'bg-base-1000 text-base-0 hover:bg-base-900 dark:bg-base-0 dark:text-base-1000 dark:hover:bg-base-100 '
+															? 'bg-[var(--brand-primary)] text-[var(--brand-on-primary)] hover:bg-[var(--brand-primary-hover)] shadow-sm'
 															: 'text-base-0 bg-base-200 dark:text-base-900 dark:bg-base-700 disabled'} transition rounded-full p-[0.3125rem] self-center"
 														type="submit"
 														disabled={prompt === '' && files.length === 0}
@@ -3210,13 +3217,13 @@
 <style>
 	.call-active {
 		box-shadow:
-			0 0 8px 2px rgb(0 0 0 / 0.25),
-			0 0 20px 4px rgb(0 0 0 / 0.15);
+			0 0 8px 2px rgba(217, 107, 39, 0.35),
+			0 0 20px 4px rgba(217, 107, 39, 0.2);
 	}
 
 	:global(.dark) .call-active {
 		box-shadow:
-			0 0 8px 2px rgb(255 255 255 / 0.4),
-			0 0 20px 4px rgb(255 255 255 / 0.25);
+			0 0 8px 2px rgba(230, 131, 66, 0.45),
+			0 0 20px 4px rgba(230, 131, 66, 0.25);
 	}
 </style>

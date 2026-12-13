@@ -141,7 +141,7 @@
 			{#if showSearch}
 				<div class=" flex w-full space-x-2 mt-0.5 mb-1.5">
 					<div class="flex flex-1">
-						<div class=" self-center ml-1 mr-3">
+						<div class=" self-center ms-1 me-3">
 							<svg
 								xmlns="http://www.w3.org/2000/svg"
 								viewBox="0 0 20 20"
@@ -157,7 +157,7 @@
 						</div>
 						<input
 							bind:this={searchInput}
-							class=" w-full text-sm pr-4 py-1 rounded-r-xl outline-hidden bg-transparent"
+							class=" w-full text-sm pe-4 py-1 rounded-e-xl outline-hidden bg-transparent"
 							bind:value={query}
 							aria-label={$i18n.t('Search Chats')}
 							placeholder={$i18n.t('Search Chats')}
@@ -165,7 +165,7 @@
 						/>
 
 						{#if query}
-							<div class="self-center pl-1.5 pr-1 translate-y-[0.5px] rounded-l-xl bg-transparent">
+							<div class="self-center ps-1.5 pe-1 translate-y-[0.5px] rounded-s-xl bg-transparent">
 								<button
 									class="py-0.5 rounded-full transition hover:text-base-900 dark:hover:text-base-100 text-base-500 dark:text-base-400 px-0"
 									aria-label={$i18n.t('Clear search')}
@@ -183,7 +183,7 @@
 				</div>
 			{/if}
 
-			<div class=" flex flex-col w-full sm:flex-row sm:justify-center sm:space-x-6">
+			<div class=" flex flex-col w-full sm:flex-row sm:justify-center sm:gap-6">
 				{#if chatList}
 					<div class="w-full">
 						{#if chatList.length > 0}
@@ -243,7 +243,7 @@
 								</button>
 							</div>
 						{/if}
-						<div class="text-left text-sm w-full mb-3 max-h-[22rem] overflow-y-scroll">
+						<div class="text-start text-sm w-full mb-3 max-h-[22rem] overflow-y-scroll">
 							{#if chatList.length === 0}
 								<div
 									class="text-xs text-base-500 dark:text-base-400 text-center px-5 min-h-20 w-full h-full flex justify-center items-center"
@@ -324,7 +324,7 @@
 										</div>
 
 										{#if !readOnly}
-											<div class="flex justify-end pl-2.5 text-base-600 dark:text-base-300">
+											<div class="flex justify-end ps-2.5 text-base-600 dark:text-base-300">
 												{#if unarchiveHandler}
 													<Tooltip content={$i18n.t('Unarchive Chat')}>
 														<button

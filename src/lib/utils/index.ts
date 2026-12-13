@@ -522,7 +522,7 @@ export const generateInitialsImage = (name) => {
 	ctx.textBaseline = 'alphabetic';
 
 	// Shrink wide initials (e.g. "WM") so they stay inside the circle.
-	const fontFamily = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif`;
+	const fontFamily = `'Arad', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif`;
 	let fontSize = 104;
 	ctx.font = `600 ${fontSize}px ${fontFamily}`;
 	const maxWidth = size * 0.66;
@@ -1296,7 +1296,10 @@ export const getPromptVariables = (user_name, user_location, user_email = '') =>
 		'{{CURRENT_TIME}}': getFormattedTime(),
 		'{{CURRENT_WEEKDAY}}': getWeekday(),
 		'{{CURRENT_TIMEZONE}}': getUserTimezone(),
-		'{{USER_LANGUAGE}}': localStorage.getItem('locale') || 'en-US'
+		'{{USER_LANGUAGE}}':
+			(typeof document !== 'undefined' && document.documentElement.lang) ||
+			localStorage.getItem('locale') ||
+			'fa-IR'
 	};
 };
 

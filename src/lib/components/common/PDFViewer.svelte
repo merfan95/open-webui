@@ -679,7 +679,9 @@
 		}
 
 		e.preventDefault();
-		void selectPage(selectedPage + (e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 1));
+		const isRtl = outerContainer ? getComputedStyle(outerContainer).direction === 'rtl' : false;
+		const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+		void selectPage(selectedPage + (e.key === 'ArrowUp' || e.key === prevKey ? -1 : 1));
 	};
 
 	const focusViewer = () => {
@@ -870,7 +872,7 @@
 						xmlns="http://www.w3.org/2000/svg"
 						viewBox="0 0 20 20"
 						fill="currentColor"
-						class="size-3.5"
+						class="size-3.5 rtl:rotate-180"
 					>
 						<path
 							fill-rule="evenodd"
@@ -894,7 +896,7 @@
 						xmlns="http://www.w3.org/2000/svg"
 						viewBox="0 0 20 20"
 						fill="currentColor"
-						class="size-3.5"
+						class="size-3.5 rtl:rotate-180"
 					>
 						<path
 							fill-rule="evenodd"

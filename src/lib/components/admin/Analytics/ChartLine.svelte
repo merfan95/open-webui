@@ -93,6 +93,7 @@
 				? 'M/D/YY'
 				: 'M/D'}
 		<div
+			dir="ltr"
 			class="absolute inset-x-0 bottom-0 flex justify-between px-0.5 text-[0.625rem] text-base-400"
 		>
 			{#each Array(labelCount) as _, i}

@@ -539,7 +539,7 @@
 				{/if}
 				{#if comparing}
 					<div class="comparison-controls flex flex-wrap items-center gap-1.5">
-						<div class="mr-1 flex items-center gap-1.5">
+						<div class="me-1 flex items-center gap-1.5">
 							<span class="whitespace-nowrap text-base-500" role="status" aria-live="polite"
 								>{loading
 									? $i18n.t('Loading...')
@@ -588,7 +588,9 @@
 								disabled={!chunkCount}
 								aria-label={$i18n.t('Copy change to proposal')}
 								title={$i18n.t('Copy change to proposal')}
-								on:click={() => copy('to-proposal')}>{$i18n.t('Original')} →</button
+								on:click={() => copy('to-proposal')}
+								>{$i18n.t('Original')}
+								<span class="inline-block rtl:rotate-180" aria-hidden="true">→</span></button
 							>
 							<button
 								type="button"
@@ -596,7 +598,9 @@
 								disabled={!chunkCount}
 								aria-label={$i18n.t('Copy change to original')}
 								title={$i18n.t('Copy change to original')}
-								on:click={() => copy('to-working')}>← {$i18n.t('Proposed revision')}</button
+								on:click={() => copy('to-working')}
+								><span class="inline-block rtl:rotate-180" aria-hidden="true">←</span>
+								{$i18n.t('Proposed revision')}</button
 							>
 							<button
 								type="button"
@@ -663,7 +667,7 @@
 										aria-hidden="true"
 										><path d="M4 9v6h16V9" stroke-linecap="round" stroke-linejoin="round" /></svg
 									>
-									<span class="flex-1 text-left">{$i18n.t('Ignore whitespace')}</span>
+									<span class="flex-1 text-start">{$i18n.t('Ignore whitespace')}</span>
 									<span class="size-3.5 shrink-0"
 										>{#if ignoreWhitespace}<Check className="size-3.5" />{/if}</span
 									>
@@ -675,7 +679,7 @@
 									on:click={() => toggleDisplay('emphasis')}
 								>
 									<Italic className="size-3.5 shrink-0" />
-									<span class="flex-1 text-left">{$i18n.t('Ignore emphasis markers')}</span>
+									<span class="flex-1 text-start">{$i18n.t('Ignore emphasis markers')}</span>
 									<span class="size-3.5 shrink-0"
 										>{#if ignoreEmphasis}<Check className="size-3.5" />{/if}</span
 									>
@@ -687,7 +691,7 @@
 									on:click={() => toggleDisplay('unchanged')}
 								>
 									<LineSpaceSmaller className="size-3.5 shrink-0" />
-									<span class="flex-1 text-left">{$i18n.t('Only show changes')}</span>
+									<span class="flex-1 text-start">{$i18n.t('Only show changes')}</span>
 									<span class="size-3.5 shrink-0"
 										>{#if onlyChanges}<Check className="size-3.5" />{/if}</span
 									>
@@ -746,7 +750,7 @@
 														)}
 											</span>
 										{/if}
-										<span class="ml-auto whitespace-nowrap text-[11px]"
+										<span class="ms-auto whitespace-nowrap text-[11px]"
 											>{$i18n.t(lines === 1 ? '{{count}} line' : '{{count}} lines', {
 												count: lines
 											})}</span
@@ -845,7 +849,7 @@
 			{/if}
 			{#if session.mode === 'edit'}
 				<footer class="flex shrink-0 flex-wrap items-center gap-2 px-5 py-3">
-					<p class="mr-auto text-base-500">
+					<p class="me-auto text-base-500">
 						{applyDescription ??
 							$i18n.t('Apply uses the proposed revision on the right. Save your draft afterward.')}
 					</p>
@@ -873,7 +877,7 @@
 
 <style>
 	.comparison-controls {
-		margin-left: auto;
+		margin-inline-start: auto;
 	}
 	.diff-overview {
 		flex: 0 0 20px;

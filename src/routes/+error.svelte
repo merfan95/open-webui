@@ -20,7 +20,7 @@
 		</h1>
 	</main>
 
-	<div class="fixed top-0 left-0 m-10 z-50">
+	<div class="fixed top-0 start-0 m-10 z-50">
 		<img
 			crossorigin="anonymous"
 			src="{WEBUI_BASE_URL}/static/favicon.png"

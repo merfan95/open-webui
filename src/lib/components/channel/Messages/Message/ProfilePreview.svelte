@@ -17,18 +17,21 @@
 
 	const i18n = getContext<typeof import('$lib/i18n').default>('i18n');
 	const appLayout = getContext<AppLayoutContext | undefined>('appLayout');
+	import { isRtlDocument, resolveHorizontalSide } from '$lib/utils/direction';
 	import UserStatusLinkPreview from './UserStatusLinkPreview.svelte';
 
 	export let user: { id?: string | null; name?: string | null } | null = null;
 
 	export let className = '';
 	export let align = 'center';
-	export let side = 'right';
+	export let side = 'inline-end';
 	export let sideOffset = 8;
 
 	export let openPreview = false;
 	// Replaces opening the profile.
 	export let onClick: ((userId: string) => void) | null = null;
+
+	$: resolvedSide = resolveHorizontalSide(side, isRtlDocument($i18n?.language));
 
 	const closeProfilePreview = () => {
 		if (openPreview) {
@@ -73,7 +76,7 @@
 			{/snippet}
 		</LinkPreview.Trigger>
 
-		<UserStatusLinkPreview id={user.id} {openPreview} {side} {align} {sideOffset} />
+		<UserStatusLinkPreview id={user.id} {openPreview} side={resolvedSide} {align} {sideOffset} />
 	</LinkPreview.Root>
 {:else}
 	<slot />

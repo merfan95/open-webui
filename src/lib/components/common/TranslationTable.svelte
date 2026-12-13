@@ -209,14 +209,14 @@
 				class="flex size-7 items-center justify-center disabled:opacity-30"
 				aria-label={$i18n.t('Previous')}
 				disabled={page === 0}
-				on:click={() => page--}><ChevronLeft className="size-4" /></button
+				on:click={() => page--}><ChevronLeft className="size-4 rtl:rotate-180" /></button
 			>
 			<button
 				type="button"
 				class="flex size-7 items-center justify-center disabled:opacity-30"
 				aria-label={$i18n.t('Next')}
 				disabled={page + 1 >= pages}
-				on:click={() => page++}><ChevronRight className="size-4" /></button
+				on:click={() => page++}><ChevronRight className="size-4 rtl:rotate-180" /></button
 			>
 		</div>
 	{/if}

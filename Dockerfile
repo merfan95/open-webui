@@ -204,6 +204,7 @@ RUN if [ "$USE_OLLAMA" = "true" ]; then \
 COPY --chown=$UID:$GID --from=build /app/build /app/build
 COPY --chown=$UID:$GID --from=build /app/CHANGELOG.md /app/CHANGELOG.md
 COPY --chown=$UID:$GID --from=build /app/package.json /app/package.json
+COPY --chown=$UID:$GID --from=build /app/branding.json /app/branding.json
 
 # copy backend files with the ownership and static permissions prepared above
 COPY --from=build /app/backend .

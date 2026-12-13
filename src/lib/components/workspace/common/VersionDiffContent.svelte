@@ -48,7 +48,7 @@
 	</div>
 {/snippet}
 
-<div class="version-diff-content font-mono text-xs leading-5" class:split={mode === 'split'}>
+<div class="version-diff-content font-mono text-xs leading-5" dir="ltr" class:split={mode === 'split'}>
 	{#each hunks as hunk, index}
 		{#if index > 0 || hunk.beforeStart > 1 || hunk.afterStart > 1}
 			<div class="hunk-gap" title={$i18n.t('Unchanged lines omitted')}>···</div>

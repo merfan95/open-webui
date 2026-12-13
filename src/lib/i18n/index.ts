@@ -43,6 +43,15 @@ export const updateI18n = async (value: I18nOverrides = {}) => {
 	i18n.set(i18next);
 };
 
+const RTL_LANGUAGES = new Set(['ar', 'ar-bh', 'fa', 'fa-ir', 'he', 'he-il', 'ug', 'ug-cn', 'ur', 'ur-pk']);
+
+export const getLanguageDirection = (lang?: string): 'rtl' | 'ltr' => {
+	if (!lang) return 'rtl';
+	const lower = lang.toLowerCase();
+	const base = lower.split('-')[0];
+	return RTL_LANGUAGES.has(lower) || RTL_LANGUAGES.has(base) ? 'rtl' : 'ltr';
+};
+
 const createI18nStore = (i18n: i18nType) => {
 	const i18nWritable = writable(i18n);
 
@@ -63,6 +72,7 @@ const createI18nStore = (i18n: i18nType) => {
 		i18nWritable.set(i18n);
 		if (typeof document !== 'undefined') {
 			document.documentElement.setAttribute('lang', lang);
+			document.documentElement.setAttribute('dir', getLanguageDirection(lang));
 		}
 	});
 	return i18nWritable;
@@ -100,8 +110,18 @@ const toBundleCode = (code: string) => {
 
 export const initI18n = (defaultLocale?: string, value: I18nOverrides = {}) => {
 	overrides = value;
+	const resolvedDefaultLocale = defaultLocale || 'fa-IR';
 	const detector = new LanguageDetector();
-	detector.addDetector({ name: 'defaultLocale', lookup: () => defaultLocale });
+	detector.addDetector({
+		name: 'userLocale',
+		lookup: () => {
+			if (typeof localStorage === 'undefined') return undefined;
+			return localStorage.getItem('localeUserSelected') === '1'
+				? (localStorage.getItem('locale') ?? undefined)
+				: undefined;
+		}
+	});
+	detector.addDetector({ name: 'defaultLocale', lookup: () => resolvedDefaultLocale });
 
 	return i18next
 		.use(resourcesToBackend(loadResource))
@@ -109,15 +129,14 @@ export const initI18n = (defaultLocale?: string, value: I18nOverrides = {}) => {
 		.init({
 			debug: false,
 			detection: {
-				order: ['querystring', 'localStorage', 'defaultLocale', 'navigator'],
-				caches: ['localStorage'],
+				order: ['querystring', 'userLocale', 'defaultLocale', 'navigator'],
+				caches: [],
 				lookupQuerystring: 'lang',
-				lookupLocalStorage: 'locale',
 				convertDetectedLanguage: toBundleCode
 			},
 			fallbackLng: {
 				fr: ['fr-FR'],
-				default: ['en-US']
+				default: ['fa-IR', 'en-US']
 			},
 			ns: 'translation',
 			keySeparator: false,
@@ -136,10 +155,18 @@ const isLoadingStore = createIsLoadingStore(i18next);
 export const getLanguages = async () => languages;
 // Serialize switches so a slower download cannot overwrite a newer selection.
 let languageChange = Promise.resolve();
-export const changeLanguage = (lang: string) => {
+export const changeLanguage = (lang: string, persist = true) => {
+	const bundleCode = toBundleCode(lang);
 	const change = languageChange
-		.then(() => i18next.changeLanguage(toBundleCode(lang)))
-		.then(withDayjsLocale);
+		.then(() => i18next.changeLanguage(bundleCode))
+		.then(withDayjsLocale)
+		.then((res) => {
+			if (persist && typeof localStorage !== 'undefined') {
+				localStorage.setItem('locale', bundleCode);
+				localStorage.setItem('localeUserSelected', '1');
+			}
+			return res;
+		});
 	languageChange = change.then(
 		() => {},
 		() => {}

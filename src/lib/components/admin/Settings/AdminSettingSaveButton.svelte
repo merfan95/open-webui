@@ -51,7 +51,7 @@
 
 	<button
 		bind:this={saveButton}
-		class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
+		class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--brand-primary)] px-2.5 text-xs font-medium text-[var(--brand-on-primary)] transition hover:bg-[var(--brand-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
 		type="submit"
 		{disabled}
 		on:click={(event) => {
@@ -104,7 +104,7 @@
 					>
 						{@render settingValue(key, savedConfig?.[key])}
 					</div>
-					<ArrowRight className="mt-1.5 size-3 shrink-0 text-base-400" />
+					<ArrowRight className="mt-1.5 size-3 shrink-0 text-base-400 rtl:rotate-180" />
 					<div class="min-w-0 flex-1 rounded-lg bg-base-50 px-2 py-1 dark:bg-base-850">
 						{@render settingValue(key, settings?.[key])}
 					</div>

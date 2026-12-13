@@ -13,6 +13,7 @@
 	export let blocked = false;
 	export let startTarget: string | null = null;
 	export let width = 245;
+	export let unmountOnClose = false;
 	export let onOpenChange: (open: boolean) => void = () => {};
 
 	let mounted = false;
@@ -100,7 +101,12 @@
 
 			if (isScrollable) {
 				const maxScrollLeft = node.scrollWidth - node.clientWidth;
-				return dx > 0 ? node.scrollLeft > 0 : node.scrollLeft < maxScrollLeft - 1;
+				const isRtlNode = window.getComputedStyle(node).direction === 'rtl' || node.scrollLeft < 0;
+				if (isRtlNode) {
+					// Modern RTL scrollLeft spans [-maxScrollLeft, 0] (0 at right, negative toward left).
+					return dx > 0 ? node.scrollLeft < -1 : node.scrollLeft > -maxScrollLeft + 1;
+				}
+				return dx > 0 ? node.scrollLeft > 1 : node.scrollLeft < maxScrollLeft - 1;
 			}
 
 			element = element.parentElement;
@@ -146,7 +152,7 @@
 			settling = false;
 			settleTimer = null;
 			// Controls contain previews and editors that should unmount after closing.
-			if (side === 'right' && !nextOpen) mounted = false;
+			if ((unmountOnClose || side === 'right') && !nextOpen) mounted = false;
 		};
 
 		const settle = () => {

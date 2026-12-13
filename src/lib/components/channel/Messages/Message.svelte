@@ -15,8 +15,10 @@
 	dayjs.extend(localizedFormat);
 
 	import { getContext, tick } from 'svelte';
+	import { isRtlDocument } from '$lib/utils/direction';
 	const i18n = getContext<Writable<i18nType>>('i18n');
 	const appLayout = getContext<AppLayoutContext | undefined>('appLayout');
+	$: isRtl = isRtlDocument($i18n?.language);
 
 	import { formatDate } from '$lib/utils';
 	import type { AppLayoutContext } from '$lib/types';
@@ -184,8 +186,8 @@
 
 		if (!isSwiping) return;
 
-		// Only allow right swipe
-		const clampedX = Math.max(0, deltaX);
+		// Only allow swipe toward inline-end (right in LTR, left in RTL)
+		const clampedX = Math.max(0, isRtl ? -deltaX : deltaX);
 		// Dampen the motion beyond threshold for a rubber-band feel
 		swipeOffsetX =
 			clampedX <= SWIPE_THRESHOLD ? clampedX : SWIPE_THRESHOLD + (clampedX - SWIPE_THRESHOLD) * 0.3;
@@ -246,7 +248,7 @@
 					class="swipe-reply-icon"
 					class:swipe-reply-icon--active={swipeOffsetX >= SWIPE_THRESHOLD}
 				>
-					<ArrowUpLeftAlt className="size-4" />
+					<ArrowUpLeftAlt className="size-4 rtl:-scale-x-100" />
 				</div>
 			</div>
 		{/if}
@@ -257,25 +259,25 @@
 				? className
 				: `px-4 ${
 						replyToMessage
-							? 'border-l-4 border-blue-500 bg-blue-100/10 dark:bg-blue-100/5 pl-3'
+							? 'border-s-4 border-blue-500 bg-blue-100/10 dark:bg-blue-100/5 ps-3'
 							: ''
 					} ${
 						(message?.reply_to_message?.meta?.model_id ?? message?.reply_to_message?.user_id) ===
 						$user?.id
-							? 'border-l-4 border-orange-500 bg-orange-100/10 dark:bg-orange-100/5 pl-3'
+							? 'border-s-4 border-orange-500 bg-orange-100/10 dark:bg-orange-100/5 ps-3'
 							: ''
 					} ${message?.is_pinned ? 'bg-yellow-100/20 dark:bg-yellow-100/5' : ''}`} {showUserProfile
 				? 'pt-2.5 pb-0.5'
 				: ''}"
-			style="transform: translateX({swipeOffsetX}px); {swipeOffsetX > 0
+			style="transform: translateX({isRtl ? -swipeOffsetX : swipeOffsetX}px); {swipeOffsetX > 0
 				? ''
 				: 'transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);'}"
 		>
 			{#if !edit && !disabled && !$$slots.header}
-				<div class="absolute right-1 -top-3">
+				<div class="absolute end-1 -top-3">
 					<div
 						use:trackActions={showButtons}
-						class="absolute right-0 top-0 z-20 flex w-max gap-1 rounded-lg bg-base-0 dark:bg-base-850 shadow-md p-0.5 border border-base-100/30 dark:border-base-850/30"
+						class="absolute end-0 top-0 z-20 flex w-max gap-1 rounded-lg bg-base-0 dark:bg-base-850 shadow-md p-0.5 border border-base-100/30 dark:border-base-850/30"
 						style="opacity: 0; pointer-events: none;"
 					>
 						<slot name="actions">
@@ -310,7 +312,7 @@
 											onReply(message);
 										}}
 									>
-										<ArrowUpLeftAlt className="size-4" />
+										<ArrowUpLeftAlt className="size-4 rtl:-scale-x-100" />
 									</button>
 								</Tooltip>
 							{/if}
@@ -389,7 +391,7 @@
 
 			{#if message?.is_pinned}
 				<div class="flex {showUserProfile ? 'mb-0.5' : 'mt-0.5'}">
-					<div class="ml-9 flex items-center gap-1 text-[0.6875rem] leading-4">
+					<div class="ms-9 flex items-center gap-1 text-[0.6875rem] leading-4">
 						<Pin className="size-3 text-yellow-500 dark:text-yellow-300" />
 						<span class="text-base-500">{$i18n.t('Pinned')}</span>
 					</div>
@@ -399,11 +401,11 @@
 			{#if message?.reply_to_message?.user}
 				<div class="relative text-xs mb-1">
 					<div
-						class="absolute h-3 w-6 left-3 top-2 rounded-tl-lg border-t-[1.5px] border-l-[1.5px] border-base-200 dark:border-base-700 z-0"
+						class="absolute h-3 w-6 start-3 top-2 rounded-ss-lg border-t-[1.5px] border-s-[1.5px] border-base-200 dark:border-base-700 z-0"
 					></div>
 
 					<button
-						class="ml-9 flex min-w-0 max-w-[calc(100%-2.25rem)] items-center gap-1.5 relative z-0"
+						class="ms-9 flex min-w-0 max-w-[calc(100%-2.25rem)] items-center gap-1.5 relative z-0"
 						on:click={() => {
 							const messageElement = document.getElementById(`message-${replyToMessageId}`);
 							if (messageElement) {
@@ -421,7 +423,7 @@
 								src={`${WEBUI_API_BASE_URL}/models/model/profile/image?id=${message.reply_to_message.meta.model_id}&v=${$models.find((model) => model.id === message.reply_to_message.meta.model_id)?.info?.updated_at}`}
 								alt={message.reply_to_message.meta.model_name ??
 									message.reply_to_message.meta.model_id}
-								class="size-4 ml-0.5 rounded object-cover"
+								class="size-4 ms-0.5 rounded object-cover"
 								on:error={(e) => {
 									// LICENSE covers this Open WebUI fallback logo.
 									// Do not alter, remove, obscure, or replace it except as LICENSE permits:
@@ -434,10 +436,10 @@
 								<ProfileImage
 									src={message.reply_to_message.user.profile_image_url}
 									allowExternal
-									className="size-4 ml-0.5 rounded!"
+									className="size-4 ms-0.5 rounded!"
 								/>
 							{:else}
-								<Grid className="size-4 ml-0.5" />
+								<Grid className="size-4 ms-0.5" />
 							{/if}
 						{:else}
 							<img
@@ -445,7 +447,7 @@
 									? `${WEBUI_API_BASE_URL}/channels/webhooks/${message.reply_to_message.user?.id}/profile/image`
 									: `${WEBUI_API_BASE_URL}/users/${message.reply_to_message.user?.id}/profile/image`}
 								alt={message.reply_to_message.user?.name ?? $i18n.t('Unknown User')}
-								class="size-4 ml-0.5 rounded-full object-cover"
+								class="size-4 ms-0.5 rounded-full object-cover"
 							/>
 						{/if}
 
@@ -457,6 +459,7 @@
 
 						<div
 							class="text-xs text-base-500 dark:text-base-400 line-clamp-1 min-w-0 flex-1 [&_.markdown-prose]:text-xs!"
+							dir="auto"
 						>
 							<Markdown
 								id={`${contentId}-reply-to`}
@@ -473,7 +476,10 @@
 			<div
 				class=" flex w-full message-{message.id} "
 				id="message-{renderedMessageId}"
-				dir={$settings.chatDirection}
+				dir={($settings?.chatDirection ?? '').toLowerCase() === 'ltr' ||
+				($settings?.chatDirection ?? '').toLowerCase() === 'rtl'
+					? $settings.chatDirection.toLowerCase()
+					: undefined}
 			>
 				{#if !$$slots.header}
 					<div class="w-6 shrink-0">
@@ -536,7 +542,7 @@
 						{/if}
 					</div>
 				{/if}
-				<div class="flex-auto w-0 {$$slots.header ? '' : 'pl-3'}">
+				<div class="flex-auto w-0 {$$slots.header ? '' : 'ps-3'}">
 					{#if showUserProfile && !$$slots.header}
 						<h3 class="flex min-w-0 items-baseline gap-1.5 leading-5">
 							<div
@@ -605,7 +611,10 @@
 					{:else if (message?.data?.files ?? []).length > 0}
 						<div
 							class="my-2.5 w-full flex overflow-x-auto gap-2 flex-wrap"
-							dir={$settings?.chatDirection ?? 'auto'}
+							dir={($settings?.chatDirection ?? '').toLowerCase() === 'ltr' ||
+							($settings?.chatDirection ?? '').toLowerCase() === 'rtl'
+								? $settings.chatDirection.toLowerCase()
+								: undefined}
 						>
 							{#each message?.data?.files as file}
 								{@const fileUrl =
@@ -653,7 +662,7 @@
 								}}
 							/>
 							<div class=" mt-2 mb-1 flex justify-end text-sm font-normal">
-								<div class="flex space-x-1.5">
+								<div class="flex gap-1.5">
 									<button
 										id="close-edit-message-button"
 										class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-normal text-base-600 transition hover:bg-base-100 hover:text-base-900 disabled:opacity-60 dark:text-base-400 dark:hover:bg-base-850 dark:hover:text-base-0"
@@ -695,11 +704,11 @@
 								{:else if (message?.content ?? '').trim() === '' && message?.meta?.model_id}
 									<Skeleton />
 								{:else}
-									<div class="markdown-prose">
+									<div class="markdown-prose" dir="auto">
 										<Markdown id={contentId} content={message.content} allowEmbeds={false} />
 									</div>
 									{#if message.created_at !== message.updated_at && (message?.meta?.model_id ?? null) === null}<span
-											class="text-base-500 text-[0.625rem] pl-1 self-center"
+											class="text-base-500 text-[0.625rem] ps-1 self-center"
 											>({$i18n.t('edited')})</span
 										>{/if}
 								{/if}
@@ -814,7 +823,7 @@
 										onThread(message.id, event.currentTarget);
 									}}
 								>
-									<span class="shrink-0 font-medium mr-1">
+									<span class="shrink-0 font-medium me-1">
 										{$i18n.t('{{COUNT}} Replies', { COUNT: message.reply_count })}</span
 									><span class="truncate">
 										{' - '}{$i18n.t('Last reply')}
@@ -824,8 +833,8 @@
 											.fromNow()}</span
 									>
 
-									<span class="ml-1">
-										<ChevronRight className="size-2.5" strokeWidth="3" />
+									<span class="ms-1">
+										<ChevronRight className="size-2.5 rtl:rotate-180" strokeWidth="3" />
 									</span>
 									<!-- {$i18n.t('View Replies')} -->
 								</button>
@@ -859,7 +868,7 @@
 
 	.swipe-reply-indicator {
 		position: absolute;
-		left: 0.5rem;
+		inset-inline-start: 0.5rem;
 		top: 0;
 		bottom: 0;
 		display: flex;

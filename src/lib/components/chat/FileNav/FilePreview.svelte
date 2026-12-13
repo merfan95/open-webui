@@ -380,7 +380,7 @@
 			{#if previewError}<p role="alert">{previewError}</p>{:else}<Spinner />{/if}
 		{:else if isHtml && !showRaw && serveUrl}
 			{#if overlay}
-				<div class="absolute top-0 left-0 right-0 bottom-0 z-10"></div>
+				<div class="absolute inset-0 z-10"></div>
 			{/if}
 			<iframe
 				src={serveUrl}
@@ -396,7 +396,7 @@
 			/>
 		{:else if isHtml && !showRaw}
 			{#if overlay}
-				<div class="absolute top-0 left-0 right-0 bottom-0 z-10"></div>
+				<div class="absolute inset-0 z-10"></div>
 			{/if}
 			<iframe
 				srcdoc={injectCsp(fileContent, $config?.ui?.iframe_csp ?? '')}
@@ -597,10 +597,10 @@
 	.csv-row-num {
 		color: var(--color-base-500);
 		font-size: 0.6rem;
-		text-align: right !important;
+		text-align: end !important;
 		user-select: none;
 		width: 1px;
-		padding-right: 0.375rem !important;
+		padding-inline-end: 0.375rem !important;
 	}
 	:global(.dark) .csv-row-num {
 		color: var(--color-base-600);
@@ -630,7 +630,7 @@
 	}
 	:global(.office-preview ul),
 	:global(.office-preview ol) {
-		padding-left: 1.5em;
+		padding-inline-start: 1.5em;
 		margin: 0.5em 0;
 	}
 </style>

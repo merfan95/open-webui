@@ -1692,7 +1692,7 @@ ENABLE_PASSWORD_CHANGE_FORM = os.getenv('ENABLE_PASSWORD_CHANGE_FORM', 'True').l
 
 ENABLE_PASSWORD_AUTH = os.getenv('ENABLE_PASSWORD_AUTH', 'True').lower() == 'true'
 
-DEFAULT_LOCALE = os.getenv('DEFAULT_LOCALE', '')
+DEFAULT_LOCALE = os.getenv('DEFAULT_LOCALE', 'fa-IR')
 
 DEFAULT_MODELS = os.getenv('DEFAULT_MODELS', None)
 
@@ -1733,10 +1733,12 @@ DEFAULT_MODEL_PARAMS = default_model_params
 
 
 try:
-    default_interface_settings = JSONCodec.loads(os.getenv('DEFAULT_INTERFACE_SETTINGS', '{}'))
+    default_interface_settings = JSONCodec.loads(
+        os.getenv('DEFAULT_INTERFACE_SETTINGS', '{"chatDirection": "RTL"}')
+    )
 except Exception as e:
     log.exception(f'Error loading DEFAULT_INTERFACE_SETTINGS: {e}')
-    default_interface_settings = {}
+    default_interface_settings = {'chatDirection': 'RTL'}
 
 DEFAULT_INTERFACE_SETTINGS = default_interface_settings if isinstance(default_interface_settings, dict) else {}
 

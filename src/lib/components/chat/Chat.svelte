@@ -6421,6 +6421,23 @@
 				role={fullWidthTabs ? 'tabpanel' : undefined}
 				aria-labelledby={fullWidthTabs ? 'chat-panel-main-chat' : undefined}
 			>
+				{#if !backgroundImage && !embedded}
+					<div
+						aria-hidden="true"
+						class="pointer-events-none absolute inset-0 overflow-hidden z-0"
+					>
+						<div
+							class="absolute -top-32 start-1/4 h-[26rem] w-[36rem] ltr:-translate-x-1/2 rtl:translate-x-1/2 rounded-full bg-[#FFCB9A]/25 blur-3xl dark:bg-[#D96B27]/12"
+						></div>
+						<div
+							class="absolute top-1/3 -end-24 h-[22rem] w-[22rem] rounded-full bg-[#FFE0B5]/25 blur-3xl dark:bg-[#E68342]/8"
+						></div>
+						<div
+							class="absolute -bottom-28 start-10 h-[20rem] w-[28rem] rounded-full bg-[#FFD7BA]/20 blur-3xl dark:bg-[#B85116]/8"
+						></div>
+					</div>
+				{/if}
+
 				<!-- An empty new chat keeps its input on screen while it sets itself up. -->
 				{#if mainTeamId}
 					<Team id={mainTeamId} tabbed={fullWidthTabs} />
@@ -6768,7 +6785,7 @@
 												{#each suggestedPrompts as suggestion}
 													<button
 														type="button"
-														class="flex min-h-8 w-full items-center justify-between py-1 text-left text-[0.8125rem] leading-5 text-base-500 transition hover:text-base-700 dark:text-base-500 dark:hover:text-base-300"
+														class="flex min-h-8 w-full items-center justify-between py-1 text-start text-[0.8125rem] leading-5 text-base-500 transition hover:text-base-700 dark:text-base-500 dark:hover:text-base-300"
 														on:click={async () => {
 															await tick();
 															await submitHandler(withSelectedText(suggestion));

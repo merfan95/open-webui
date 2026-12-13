@@ -1,12 +1,15 @@
 <script lang="ts">
-	import { createEventDispatcher, onDestroy, onMount, tick } from 'svelte';
+	import { createEventDispatcher, getContext, onDestroy, onMount, tick } from 'svelte';
 
 	import Collapsible from '$lib/components/common/Collapsible.svelte';
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
 	import ChevronRight from './icons/ChevronRight.svelte';
 	import Plus from './icons/Plus.svelte';
+	import { isRtlDocument } from '$lib/utils/direction';
 
+	const i18n = getContext<any>('i18n');
 	const dispatch = createEventDispatcher();
+	$: isRtl = isRtlDocument($i18n?.language);
 	type AddHandler = () => void | Promise<void>;
 
 	export let open = true;
@@ -154,7 +157,7 @@
 			<Collapsible bind:open className="w-full" buttonClassName="w-full" onChange={setOpen}>
 				<!-- svelte-ignore a11y-no-static-element-interactions -->
 				<div
-					class="flex items-center justify-between h-6 w-full pl-3.5 pr-1.5 shrink-0"
+					class="flex items-center justify-between h-6 w-full ps-3.5 pe-1.5 shrink-0"
 					data-section-handle={sortHandle ? '' : undefined}
 					draggable={onHeadingDragStart && !editing ? 'true' : undefined}
 					on:dragstart={(e) => onHeadingDragStart?.(e)}
@@ -182,7 +185,7 @@
 						{:else}
 							<button
 								type="button"
-								class="group flex flex-1 h-full items-center gap-1 text-left text-xs text-base-400 hover:text-base-500 dark:text-base-500 dark:hover:text-base-400 transition-colors duration-100 {buttonClassName}"
+								class="group flex flex-1 h-full items-center gap-1 text-start text-xs text-base-400 hover:text-base-500 dark:text-base-500 dark:hover:text-base-400 transition-colors duration-100 {buttonClassName}"
 								id="{id}-button"
 								aria-expanded={open}
 								aria-controls="{id}-content"
@@ -190,7 +193,7 @@
 								<span>{name}</span>
 								<span
 									class="flex opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-all duration-100"
-									style="transform: rotate({open ? '90deg' : '0deg'})"
+									style="transform: rotate({open ? '90deg' : isRtl ? '180deg' : '0deg'})"
 								>
 									<ChevronRight className="size-[0.6875rem]" />
 								</span>

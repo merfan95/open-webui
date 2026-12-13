@@ -10,6 +10,7 @@
 	import type { Socket } from 'socket.io-client';
 
 	import {
+		WEBUI_NAME,
 		config,
 		channels,
 		channelId as _channelId,
@@ -447,9 +448,6 @@
 	}}
 />
 
-<!-- LICENSE covers this Open WebUI browser-title identifier.
-	Do not alter, remove, obscure, or replace it except as LICENSE permits:
-	https://docs.openwebui.com/license. -->
 {#if channel?.type === 'dm'}
 	<PageTitle
 		title={(channel?.name.trim() ||
@@ -463,10 +461,10 @@
 				} else {
 					return e.name;
 				}
-			}, '')) + ' / Open WebUI'}
+			}, '')) + ` / ${$WEBUI_NAME}`}
 	/>
 {:else}
-	<PageTitle title={(channel?.name ?? 'Channel') + ' / Open WebUI'} />
+	<PageTitle title={(channel?.name ?? 'Channel') + ` / ${$WEBUI_NAME}`} />
 {/if}
 
 {#if !channel || messages === null}

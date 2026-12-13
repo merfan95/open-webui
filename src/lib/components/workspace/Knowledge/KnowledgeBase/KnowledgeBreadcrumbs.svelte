@@ -14,7 +14,10 @@
 	let dragOverCrumb: number | null = null;
 
 	afterUpdate(() => {
-		if (breadcrumbEl) breadcrumbEl.scrollLeft = breadcrumbEl.scrollWidth;
+		if (breadcrumbEl) {
+			const isRtl = getComputedStyle(breadcrumbEl).direction === 'rtl';
+			breadcrumbEl.scrollLeft = isRtl ? -breadcrumbEl.scrollWidth : breadcrumbEl.scrollWidth;
+		}
 	});
 
 	const handleDragOver = (e: DragEvent, index: number) => {
@@ -71,7 +74,9 @@
 	</button>
 
 	{#each breadcrumbs as crumb, i}
-		<ChevronRight className="size-3 shrink-0 mx-0.5 text-base-300 dark:text-base-600" />
+		<ChevronRight
+			className="size-3 shrink-0 mx-0.5 text-base-300 dark:text-base-600 rtl:rotate-180"
+		/>
 		<button
 			class="text-xs shrink-0 py-0.5 hover:underline transition
 				{i === breadcrumbs.length - 1

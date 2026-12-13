@@ -37,47 +37,49 @@
 						on:click={() => onSelect(null)}>{$i18n.t('All sessions')}</button
 					>{:else}<span>{$i18n.t('Sessions')}</span>{/if}
 			</figcaption>
-			<div class="relative h-40 pl-12">
-				{#each [ceiling, ceiling * 0.75, ceiling / 2, ceiling * 0.25, 0] as count}
-					<div
-						class="absolute inset-x-0 flex items-center gap-2 pointer-events-none translate-y-1/2"
-						style:bottom={`${(100 * count) / ceiling}%`}
-					>
-						<span class="w-10 shrink-0 text-right text-[0.6875rem] tabular-nums"
-							>{number.format(count)}</span
-						><span class="h-px flex-1 bg-base-100 dark:bg-base-850/50"></span>
-					</div>
-				{/each}
-				<div class="relative flex h-full">
-					{#each SESSION_TOKEN_RANGES as range, index}
-						<button
-							type="button"
-							data-token-range
-							class="relative flex flex-1 min-w-0 items-end justify-center focus-visible:outline focus-visible:outline-1 focus-visible:outline-base-400"
-							disabled={!counts[index]}
-							aria-pressed={selectedRange === index}
-							aria-label={`${range.label} ${$i18n.t('Recorded tokens')}: ${counts[index]} ${$i18n.t('Sessions')}`}
-							on:click={() => onSelect(selectedRange === index ? null : index)}
+			<div dir="ltr">
+				<div class="relative h-40 pl-12">
+					{#each [ceiling, ceiling * 0.75, ceiling / 2, ceiling * 0.25, 0] as count}
+						<div
+							class="absolute inset-x-0 flex items-center gap-2 pointer-events-none translate-y-1/2"
+							style:bottom={`${(100 * count) / ceiling}%`}
 						>
-							<span
-								class="relative w-3/4 max-w-12 bg-base-400 dark:bg-base-500"
-								style:height={`${(100 * counts[index]) / ceiling}%`}
-								style:opacity={selectedRange === null || selectedRange === index ? 1 : 0.3}
-							>
-								{#if counts[index]}<span
-										class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 w-max whitespace-nowrap text-[0.6875rem] tabular-nums text-base-700 dark:text-base-300"
-										>{number.format(counts[index])}</span
-									>{/if}
-							</span>
-						</button>
+							<span class="w-10 shrink-0 text-right text-[0.6875rem] tabular-nums"
+								>{number.format(count)}</span
+							><span class="h-px flex-1 bg-base-100 dark:bg-base-850/50"></span>
+						</div>
 					{/each}
+					<div class="relative flex h-full">
+						{#each SESSION_TOKEN_RANGES as range, index}
+							<button
+								type="button"
+								data-token-range
+								class="relative flex flex-1 min-w-0 items-end justify-center focus-visible:outline focus-visible:outline-1 focus-visible:outline-base-400"
+								disabled={!counts[index]}
+								aria-pressed={selectedRange === index}
+								aria-label={`${range.label} ${$i18n.t('Recorded tokens')}: ${counts[index]} ${$i18n.t('Sessions')}`}
+								on:click={() => onSelect(selectedRange === index ? null : index)}
+							>
+								<span
+									class="relative w-3/4 max-w-12 bg-base-400 dark:bg-base-500"
+									style:height={`${(100 * counts[index]) / ceiling}%`}
+									style:opacity={selectedRange === null || selectedRange === index ? 1 : 0.3}
+								>
+									{#if counts[index]}<span
+											class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 w-max whitespace-nowrap text-[0.6875rem] tabular-nums text-base-700 dark:text-base-300"
+											>{number.format(counts[index])}</span
+										>{/if}
+								</span>
+							</button>
+						{/each}
+					</div>
 				</div>
-			</div>
-			<div class="ml-12 mt-2 flex text-[0.625rem] tabular-nums">
-				{#each SESSION_TOKEN_RANGES as range}<span
-						class="flex-1 min-w-0 text-center whitespace-nowrap"
-						>{range.label.replace('–<', '–')}</span
-					>{/each}
+				<div class="ml-12 mt-2 flex text-[0.625rem] tabular-nums">
+					{#each SESSION_TOKEN_RANGES as range}<span
+							class="flex-1 min-w-0 text-center whitespace-nowrap"
+							>{range.label.replace('–<', '–')}</span
+						>{/each}
+				</div>
 			</div>
 			<p class="mt-3 text-[0.625rem] text-base-500 dark:text-base-400">
 				{$i18n.t('Select a range to filter sessions. Partial usage is included.')}

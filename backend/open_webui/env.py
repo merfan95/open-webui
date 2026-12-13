@@ -955,21 +955,25 @@ if LICENSE_PUBLIC_KEY:
     )
 
 
-# WEBUI Identity
+# WEBUI Identity (loaded from centralized branding.json)
 
-# LICENSE covers this Open WebUI branding surface, including name, logo,
-# visual, textual, symbolic identifiers, metadata, and surrounding UI.
-# Do not alter, remove, obscure, or replace it except as LICENSE permits:
-# https://docs.openwebui.com/license.
-WEBUI_NAME = os.getenv('WEBUI_NAME', 'Open WebUI')
-if WEBUI_NAME != 'Open WebUI':
-    WEBUI_NAME += ' (Open WebUI)'
+def _load_branding_config() -> dict[str, Any]:
+    for candidate in (BASE_DIR / 'branding.json', OPEN_WEBUI_DIR / 'branding.json'):
+        if candidate.is_file():
+            try:
+                with open(candidate, 'r', encoding='utf-8') as f:
+                    data = json.load(f)
+                if isinstance(data, dict):
+                    return data
+            except Exception:
+                pass
+    return {}
 
-# LICENSE covers this Open WebUI branding surface, including this favicon
-# and any visual, textual, or symbolic identifiers it preserves.
-# Do not alter, remove, obscure, or replace it except as LICENSE permits:
-# https://docs.openwebui.com/license.
-WEBUI_FAVICON_URL = 'https://openwebui.com/favicon.png'
+
+BRANDING: dict[str, Any] = _load_branding_config()
+
+WEBUI_NAME = os.getenv('WEBUI_NAME') or str(BRANDING.get('name') or 'شرکت تجارت الکترونیک و فناوری')
+WEBUI_FAVICON_URL = str(BRANDING.get('assets', {}).get('favicon') or '/static/favicon.png')
 WEBUI_BUILD_HASH = os.getenv('WEBUI_BUILD_HASH', 'dev-build')
 TRUSTED_SIGNATURE_KEY = os.getenv('TRUSTED_SIGNATURE_KEY', '')
 

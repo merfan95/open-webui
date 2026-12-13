@@ -1,14 +1,17 @@
 @reference "./tailwind.css";
 
 @font-face {
-	font-family: 'Inter';
-	src: url('/assets/fonts/Inter-Variable.ttf');
+	font-family: 'Arad';
+	src: url('/assets/fonts/AradFDVF.woff2') format('woff2');
+	font-weight: 100 1000;
+	font-style: normal;
 	font-display: swap;
 }
 
 @font-face {
-	font-family: 'Vazirmatn';
-	src: url('/assets/fonts/Vazirmatn-Variable.ttf');
+	font-family: 'Inter';
+	src: url('/assets/fonts/Inter-Variable.ttf');
+	font-weight: 100 900;
 	font-display: swap;
 }
 
@@ -204,6 +207,10 @@ select {
 	-moz-appearance: none;
 	/* for Chrome */
 	-webkit-appearance: none;
+}
+
+html[dir='rtl'] select {
+	background-position: left 0rem center;
 }
 
 .dark select {
@@ -439,18 +446,24 @@ p[dir='auto'] {
 
 :focus-visible:not(.ProseMirror):not([contenteditable='true']):not(input):not(textarea),
 .focus-ring:focus-visible {
-	outline: 2px solid theme(--color-blue-500);
+	outline: 2px solid var(--brand-primary, #D96B27);
 	outline-offset: -2px;
 }
 
 html.high-contrast :is(input, textarea, [contenteditable='true'], .ProseMirror):focus-visible {
-	outline: 2px solid theme(--color-blue-500);
+	outline: 2px solid var(--brand-primary, #D96B27);
 	outline-offset: -2px;
+}
+
+.ProseMirror p.is-editor-empty:first-child {
+	position: relative;
 }
 
 .ProseMirror p.is-editor-empty:first-child::before {
 	content: attr(data-placeholder);
-	float: left;
+	inset-inline-start: 0;
+	top: 0;
+	max-width: 100%;
 	color: var(--color-base-600);
 	pointer-events: none;
 
@@ -464,7 +477,7 @@ html.high-contrast.dark .ProseMirror p.is-editor-empty:first-child::before {
 
 .tiptap ul[data-type='taskList'] {
 	list-style: none;
-	margin-left: 0;
+	margin-inline-start: 0;
 	padding: 0;
 
 	li {
@@ -473,7 +486,7 @@ html.high-contrast.dark .ProseMirror p.is-editor-empty:first-child::before {
 
 		> label {
 			flex: 0 0 auto;
-			margin-right: 0.5rem;
+			margin-inline-end: 0.5rem;
 			margin-top: 0.2rem;
 			user-select: none;
 			display: flex;
@@ -506,7 +519,7 @@ html.high-contrast.dark .ProseMirror p.is-editor-empty:first-child::before {
 	/* Reset nested regular ul elements to default styling */
 	ul:not([data-type='taskList']) {
 		list-style: disc;
-		padding-left: 1rem;
+		padding-inline-start: 1rem;
 
 		li {
 			align-items: initial;
@@ -514,7 +527,7 @@ html.high-contrast.dark .ProseMirror p.is-editor-empty:first-child::before {
 
 			label {
 				flex: initial;
-				margin-right: initial;
+				margin-inline-end: initial;
 				margin-top: initial;
 				user-select: initial;
 				display: initial;
@@ -557,7 +570,7 @@ html.high-contrast.dark .ProseMirror p.is-editor-empty:first-child::before {
 
 .input-prose .tiptap ul[data-type='taskList'] {
 	list-style: none;
-	margin-left: 0;
+	margin-inline-start: 0;
 	padding: 0;
 
 	li {
@@ -566,7 +579,7 @@ html.high-contrast.dark .ProseMirror p.is-editor-empty:first-child::before {
 
 		> label {
 			flex: 0 0 auto;
-			margin-right: 0.5rem;
+			margin-inline-end: 0.5rem;
 			margin-top: 0.4rem;
 			user-select: none;
 			display: flex;
@@ -599,7 +612,7 @@ html.high-contrast.dark .ProseMirror p.is-editor-empty:first-child::before {
 	/* Reset nested regular ul elements to default styling */
 	ul:not([data-type='taskList']) {
 		list-style: disc;
-		padding-left: 1rem;
+		padding-inline-start: 1rem;
 
 		li {
 			align-items: initial;
@@ -607,7 +620,7 @@ html.high-contrast.dark .ProseMirror p.is-editor-empty:first-child::before {
 
 			label {
 				flex: initial;
-				margin-right: initial;
+				margin-inline-end: initial;
 				margin-top: initial;
 				user-select: initial;
 				display: initial;
@@ -871,17 +884,17 @@ body {
 /* Position the handle relative to each LI */
 .pm-li--with-handle {
 	position: relative;
-	margin-left: 0.75rem; /* make space for the handle */
+	margin-inline-start: 0.75rem; /* make space for the handle */
 }
 
 .tiptap ul[data-type='taskList'] .pm-list-drag-handle {
-	margin-left: 0px;
+	margin-inline-start: 0px;
 }
 
 /* The drag handle itself */
 .pm-list-drag-handle {
 	position: absolute;
-	left: -2.25rem; /* pull into the left gutter */
+	inset-inline-start: -2.25rem; /* pull into the start gutter */
 	top: 1px;
 	width: 1.125rem;
 	height: 1.125rem;
@@ -900,7 +913,7 @@ body {
 }
 
 .tiptap ul[data-type='taskList'] .pm-list-drag-handle {
-	left: -1rem; /* pull into the left gutter more to avoid the checkbox */
+	inset-inline-start: -1rem; /* pull into the start gutter more to avoid the checkbox */
 }
 
 .pm-list-drag-handle:active {
@@ -1138,6 +1151,7 @@ html.high-contrast:not(.dark) .shimmer::after {
 
 /* Shared by file previews and the attachment modal. */
 .office-preview {
+	direction: ltr;
 	font-size: 0.875rem;
 	line-height: 1.6;
 	color: var(--color-base-800);

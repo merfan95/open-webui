@@ -644,13 +644,13 @@
 				<button
 					type="button"
 					aria-label={$i18n.t('Back to files')}
-					class="flex shrink-0 items-center gap-1 whitespace-nowrap py-0.5 pr-1 text-base-500 hover:text-base-900 dark:hover:text-base-100"
+					class="flex shrink-0 items-center gap-1 whitespace-nowrap py-0.5 pe-1 text-base-500 hover:text-base-900 dark:hover:text-base-100"
 					on:click={() => {
 						flush();
 						showFileDrawer = false;
 					}}
 				>
-					<ChevronLeft className="size-3.5" />{$i18n.t('Back')}
+					<ChevronLeft className="size-3.5 rtl:rotate-180" />{$i18n.t('Back')}
 				</button>
 			{/if}
 			<span class="min-w-0 flex-1 truncate text-base-500" title={selected}>{selected}</span>
@@ -738,8 +738,8 @@
 {#snippet createInput()}
 	{#if creating && !readOnly}
 		<div
-			class="flex h-7 items-center gap-1.5 pr-2"
-			style:padding-left={`${26 + currentPath.split('/').filter(Boolean).length * 16}px`}
+			class="flex h-7 items-center gap-1.5 pe-2"
+			style:padding-inline-start={`${26 + currentPath.split('/').filter(Boolean).length * 16}px`}
 		>
 			<FileTypeIcon name={newName} type={creating} size={14} />
 			<input

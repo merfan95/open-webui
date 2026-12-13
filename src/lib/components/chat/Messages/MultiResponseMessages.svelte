@@ -248,7 +248,8 @@
 						<div
 							class="flex gap-2 scrollbar-none overflow-x-auto w-fit text-center font-normal bg-transparent pt-1 text-sm"
 							on:wheel|preventDefault={(e) => {
-								e.currentTarget.scrollLeft += e.deltaY;
+								const dir = getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1;
+								e.currentTarget.scrollLeft += dir * e.deltaY;
 							}}
 						>
 							{#each Object.keys(groupedMessageIds) as modelIdx}
@@ -411,7 +412,7 @@
 						{#if history.messages[messageId]?.merged?.status}
 							{@const message = history.messages[messageId]?.merged}
 
-							<div class="w-full rounded-xl pl-5 pr-2 py-2 mt-2">
+							<div class="w-full rounded-xl ps-5 pe-2 py-2 mt-2">
 								<Name>
 									{$i18n.t('Merged Response')}
 								</Name>
@@ -437,7 +438,7 @@
 										>
 											<time
 												datetime={new Date(message.timestamp * 1000).toISOString()}
-												class="hover-reveal ml-1 shrink-0 whitespace-nowrap text-[0.6875rem] tabular-nums text-base-400 dark:text-base-600 select-none"
+												class="hover-reveal ms-1 shrink-0 whitespace-nowrap text-[0.6875rem] tabular-nums text-base-400 dark:text-base-600 select-none"
 											>
 												{formatMessageTimestamp(message.timestamp * 1000, $i18n.language)}
 											</time>

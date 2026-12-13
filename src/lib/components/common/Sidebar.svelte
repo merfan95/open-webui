@@ -1,12 +1,18 @@
 <script lang="ts">
+	import { getContext } from 'svelte';
 	import { fade, slide } from 'svelte/transition';
+	import { isRtlDocument, resolveHorizontalSide, type LogicalHorizontalSide } from '$lib/utils/direction';
+
+	const i18n = getContext<any>('i18n');
 
 	export let show = false;
-	export let side = 'right';
+	export let side: LogicalHorizontalSide = 'right';
 	export let width = '200px';
 
 	export let className = '';
 	export let duration = 100;
+
+	$: resolvedSide = resolveHorizontalSide(side, isRtlDocument($i18n?.language));
 </script>
 
 {#if show}
@@ -20,8 +26,8 @@
 	/>
 
 	<div
-		class="absolute z-30 shadow-xl {side === 'right' ? 'right-0' : 'left-0'} top-0 bottom-0"
-		transition:slide={{ duration: duration, axis: side === 'right' ? 'x' : 'y' }}
+		class="absolute z-30 shadow-xl {resolvedSide === 'right' ? 'right-0' : 'left-0'} top-0 bottom-0"
+		transition:slide={{ duration: duration, axis: 'x' }}
 	>
 		<div class="{className} h-full" style="width: {show ? width : '0px'}">
 			<slot />

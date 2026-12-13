@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { BRANDING } from '$lib/branding';
 	import { WEBUI_API_BASE_URL, WEBUI_BASE_URL } from '$lib/constants';
 	import { marked } from 'marked';
 	import DOMPurify from 'dompurify';
@@ -6,7 +7,7 @@
 	import { config, user, recentChats, refreshRecentChats } from '$lib/stores';
 	import { onMount, getContext } from 'svelte';
 
-	import { blur, fade } from 'svelte/transition';
+	import { fade } from 'svelte/transition';
 
 	import Suggestions from './Suggestions.svelte';
 	import RecentChats from './RecentChats.svelte';
@@ -39,6 +40,15 @@
 	let selectedModelDescription = '';
 	let selectedSuggestionPrompts = [];
 
+	$: brandChat = {
+		...BRANDING.chat,
+		...($config?.branding?.chat ?? {})
+	};
+	$: brandAssets = {
+		...BRANDING.assets,
+		...($config?.branding?.assets ?? {})
+	};
+
 	$: if (modelIds.length > 0) {
 		selectedModelIdx = models.length - 1;
 	}
@@ -49,18 +59,17 @@
 	$: selectedModelDescription =
 		$config?.license_metadata?.chat_placeholder_description ||
 		resolveLocalizedModelDescription(selectedModel, $i18n.language);
-	// Time-of-day greeting, unless the model (or license) gives the placeholder a description.
+
 	$: firstName = firstNameOf($user?.name);
 	$: showGreeting = !!firstName && !selectedModelDescription;
 	$: greeting = getGreeting((key, options) => $i18n.t(key, options), firstName);
-	// The model's own suggestions come first, then recent chats, then the default suggestions.
+
 	$: modelSuggestionPrompts =
 		resolveLocalizedModelPromptSuggestions(atSelectedModel, $i18n.language) ??
 		resolveLocalizedModelPromptSuggestions(models[selectedModelIdx], $i18n.language);
 	$: showRecentChats = !modelSuggestionPrompts?.length && ($recentChats?.length ?? 0) > 0;
-	// Until recent chats first load, show neither rather than flash the defaults.
 	$: waitingForRecentChats = !modelSuggestionPrompts?.length && $recentChats === null;
-	$: selectedSuggestionPrompts =
+	$: configuredSuggestionPrompts =
 		modelSuggestionPrompts ??
 		resolveLocalizedPromptSuggestions(
 			$config?.default_prompt_suggestions,
@@ -68,6 +77,10 @@
 			$i18n.language,
 			(key) => $i18n.t(key)
 		);
+	$: selectedSuggestionPrompts =
+		configuredSuggestionPrompts?.length > 0
+			? configuredSuggestionPrompts
+			: brandChat.starterPrompts ?? [];
 
 	onMount(() => {
 		mounted = true;
@@ -76,9 +89,9 @@
 </script>
 
 {#key mounted}
-	<div class="m-auto w-full max-w-[58rem] px-8 lg:px-20">
+	<div class="m-auto w-full max-w-[58rem] px-5 sm:px-8 lg:px-16">
 		<div class="flex justify-start" class:hidden={showGreeting}>
-			<div class="flex -space-x-4 mb-0.5" in:fade={{ duration: 200 }}>
+			<div class="flex -space-x-4 mb-1" in:fade={{ duration: 200 }}>
 				{#each models as model, modelIdx}
 					<button
 						aria-hidden={models.length <= 1}
@@ -97,18 +110,15 @@
 								)
 							)}
 							allowHTML={true}
-							placement="right"
+							placement="inline-end"
 						>
 							<img
 								src={`${WEBUI_API_BASE_URL}/models/model/profile/image?id=${model?.id}&lang=${$i18n.language}&v=${model?.info?.updated_at}`}
-								class=" size-[2.7rem] rounded-xl"
+								class="size-[2.7rem] rounded-2xl ring-2 ring-[var(--brand-primary-border)] shadow-sm"
 								alt=""
 								draggable="false"
 								on:error={(e) => {
-									// LICENSE covers this Open WebUI fallback logo.
-									// Do not alter, remove, obscure, or replace it except as LICENSE permits:
-									// https://docs.openwebui.com/license.
-									e.currentTarget.src = '/favicon.png';
+									e.currentTarget.src = '/static/favicon.png';
 								}}
 							/>
 						</Tooltip>
@@ -120,20 +130,40 @@
 		{#if $temporary}
 			<Tooltip
 				content={$i18n.t("This chat won't appear in history and your messages will not be saved.")}
-				className="w-full flex justify-start mb-0.5"
+				className="w-full flex justify-start mb-1"
 				placement="top"
 			>
-				<div class="flex items-center gap-1.5 text-base-500 text-xs mt-1 w-fit">
+				<div
+					class="inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-primary-border)] bg-[var(--brand-primary-soft)] px-3 py-1 text-xs font-medium text-[var(--brand-primary-text)] mt-1 w-fit"
+				>
 					<EyeSlash strokeWidth="2" className="size-3.5" />{$i18n.t('Temporary Chat')}
 				</div>
 			</Tooltip>
 		{/if}
 
 		<div
-			class=" mt-2 mb-4 text-3xl text-base-800 dark:text-base-100 text-left flex items-center gap-4"
+			class="mt-2 mb-5 text-start flex items-center gap-4 text-base-900 dark:text-base-100"
 		>
-			<div>
-				<h2 class="line-clamp-1" class:capitalize={!showGreeting} in:fade={{ duration: 200 }}>
+			{#if showGreeting}
+				<div
+					class="hidden sm:flex size-12 shrink-0 items-center justify-center rounded-2xl border border-[#EED7C3] bg-white/95 p-2 shadow-sm dark:border-[#E68342]/30 dark:bg-[#231B16]"
+					in:fade={{ duration: 200 }}
+				>
+					<img
+						src="{WEBUI_BASE_URL}{brandAssets.logo}"
+						class="size-full rounded-xl object-contain"
+						alt=""
+						draggable="false"
+					/>
+				</div>
+			{/if}
+
+			<div class="min-w-0">
+				<h2
+					class="text-2xl sm:text-3xl font-bold tracking-tight line-clamp-1"
+					class:capitalize={!showGreeting}
+					in:fade={{ duration: 200 }}
+				>
 					{#if showGreeting}
 						{greeting}
 					{:else if selectedModelName}
@@ -143,10 +173,10 @@
 					{/if}
 				</h2>
 
-				<div in:fade={{ duration: 200, delay: 200 }}>
+				<div in:fade={{ duration: 200, delay: 120 }}>
 					{#if selectedModelDescription}
 						<div
-							class="mt-0.5 text-base font-normal text-base-500 dark:text-base-400 line-clamp-3 markdown"
+							class="mt-1 text-sm sm:text-base font-normal text-base-500 dark:text-base-400 line-clamp-3 markdown"
 						>
 							{@html DOMPurify.sanitize(
 								marked.parse(
@@ -157,42 +187,32 @@
 						{#if models[selectedModelIdx]?.info?.meta?.user && (!models[selectedModelIdx]?.info?.meta?.user.community || $config?.features.enable_community_sharing)}
 							<div class="mt-0.5 text-sm font-normal text-base-400 dark:text-base-500">
 								{$i18n.t('By')}
-								{#if models[selectedModelIdx]?.info?.meta?.user.community}
-									<a
-										href="https://openwebui.com/m/{models[selectedModelIdx]?.info?.meta?.user
-											.username}"
-										>{models[selectedModelIdx]?.info?.meta?.user.name
-											? models[selectedModelIdx]?.info?.meta?.user.name
-											: `@${models[selectedModelIdx]?.info?.meta?.user.username}`}</a
-									>
-								{:else}
-									{models[selectedModelIdx]?.info?.meta?.user.name}
-								{/if}
+								{models[selectedModelIdx]?.info?.meta?.user.name ||
+									`@${models[selectedModelIdx]?.info?.meta?.user.username}`}
 							</div>
 						{/if}
 					{:else}
-						<div class=" text-base-400 dark:text-base-500 line-clamp-1 font-p">
-							{$i18n.t('How can I help you today?')}
+						<div class="mt-1 text-sm text-base-500 dark:text-base-400 line-clamp-1">
+							{brandChat.welcomeSubtitle}
 						</div>
 					{/if}
 				</div>
 			</div>
 		</div>
 
-		<!-- Held at the height of either list, so the centred block doesn't jump when it arrives. -->
-		<div class=" w-full min-h-[10.5rem]" in:fade={{ duration: 200, delay: 300 }}>
+		<div class="w-full flex flex-col gap-4" in:fade={{ duration: 200, delay: 180 }}>
+			{#if selectedSuggestionPrompts?.length > 0}
+				<div in:fade={{ duration: 150 }}>
+					<Suggestions suggestionPrompts={selectedSuggestionPrompts} {onSelect} />
+				</div>
+			{/if}
+
 			{#if showRecentChats}
 				<div in:fade={{ duration: 150 }}>
-					<RecentChats chats={$recentChats} showIdentifier={!selectedSuggestionPrompts?.length} />
+					<RecentChats chats={$recentChats} showIdentifier={false} />
 				</div>
-			{:else if !waitingForRecentChats}
-				<div in:fade={{ duration: 150 }}>
-					<Suggestions
-						className="grid grid-cols-2"
-						suggestionPrompts={selectedSuggestionPrompts}
-						{onSelect}
-					/>
-				</div>
+			{:else if waitingForRecentChats && !selectedSuggestionPrompts?.length}
+				<div class="min-h-[6rem]"></div>
 			{/if}
 		</div>
 	</div>

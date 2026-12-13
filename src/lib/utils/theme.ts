@@ -1,12 +1,13 @@
+import { BRANDING, applyBrandingStyles } from '$lib/branding';
 import { theme } from '$lib/stores';
 
 type Mode = 'light' | 'dark';
 export type ThemeColors = Partial<Record<Mode, { bg: string; fg: string }>>;
 
-// What the default greys are mixed from (see `--app-bg` / `--app-fg` in tailwind.css).
+// What the default warm surfaces are mixed from (see `--app-bg` / `--app-fg` in tailwind.css).
 export const DEFAULT_THEME_COLORS: Record<Mode, { bg: string; fg: string }> = {
-	light: { bg: '#ffffff', fg: '#000000' },
-	dark: { bg: '#121212', fg: '#ffffff' }
+	light: { bg: '#fcf8f4', fg: '#1f1915' },
+	dark: { bg: '#161210', fg: '#faf4ee' }
 };
 
 export function getThemeColors(): ThemeColors {
@@ -26,7 +27,9 @@ export function setThemeColors(colors: ThemeColors): void {
 // Keep in sync with the copy in app.html, which runs before first paint.
 export function applyThemeColors(): void {
 	const root = document.documentElement;
-	const colors = getThemeColors()[root.classList.contains('dark') ? 'dark' : 'light'];
+	const dark = root.classList.contains('dark');
+	applyBrandingStyles(dark);
+	const colors = getThemeColors()[dark ? 'dark' : 'light'];
 	if (colors) {
 		root.style.setProperty('--app-bg', colors.bg);
 		root.style.setProperty('--app-fg', colors.fg);
@@ -49,7 +52,7 @@ export function setTheme(value: string): void {
 	root.classList.add(dark ? 'dark' : 'light');
 	document
 		.querySelector('meta[name="theme-color"]')
-		?.setAttribute('content', dark ? '#121212' : '#ffffff');
+		?.setAttribute('content', dark ? BRANDING.colors.themeColorDark : BRANDING.colors.themeColorLight);
 	applyThemeColors();
 	window.applyTheme?.();
 }

@@ -72,6 +72,8 @@
 
 <style>
 	.json-root {
+		direction: ltr;
+		text-align: left;
 		font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
 		font-size: 0.75rem;
 		line-height: 1.6;

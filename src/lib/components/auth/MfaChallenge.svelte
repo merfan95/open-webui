@@ -62,7 +62,7 @@
 	};
 </script>
 
-<div class="space-y-3 text-left text-xs text-base-700 dark:text-base-300">
+<div class="space-y-3 text-start text-xs text-base-700 dark:text-base-300">
 	{#if result}
 		<MfaRecoveryCodes
 			codes={result.recovery_codes}
@@ -103,7 +103,9 @@
 						class="flex cursor-pointer list-none items-center gap-1 hover:text-base-700 dark:hover:text-base-200 [&::-webkit-details-marker]:hidden"
 					>
 						{$i18n.t('Enter the key manually')}
-						<ChevronRight className="size-2.5 shrink-0 transition-transform group-open:rotate-90" />
+						<ChevronRight
+							className="size-2.5 shrink-0 transition-transform rtl:rotate-180 group-open:rotate-90!"
+						/>
 					</summary>
 					<code
 						class="mt-2 block break-all rounded-md bg-base-50 px-2 py-1.5 font-mono text-base-700 select-all dark:bg-base-0/[0.03] dark:text-base-300"

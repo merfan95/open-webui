@@ -8,8 +8,10 @@
 	import ArrowLeft from '$lib/components/icons/ArrowLeft.svelte';
 	import ArrowRight from '$lib/components/icons/ArrowRight.svelte';
 	import Source from './Source.svelte';
+	import { isRtlDocument } from '$lib/utils/direction';
 
 	const i18n = getContext<typeof import('$lib/i18n').default>('i18n');
+	$: isRtl = isRtlDocument($i18n?.language);
 	const citations = getContext<Readable<any[]>>('citations');
 
 	export let token: Tokens.Generic;
@@ -90,7 +92,8 @@
 
 			e.preventDefault();
 			e.stopPropagation();
-			showSource(sourceIdx + (e.key === 'ArrowLeft' ? -1 : 1));
+			const step = e.key === 'ArrowLeft' ? (isRtl ? 1 : -1) : isRtl ? -1 : 1;
+			showSource(sourceIdx + step);
 		};
 
 		window.addEventListener('keydown', keydownHandler, true);
@@ -171,7 +174,7 @@
 							class="p-0.5 transition hover:text-base-900 dark:hover:text-base-100"
 							on:click={() => showSource(sourceIdx - 1)}
 						>
-							<ArrowLeft className="size-3" strokeWidth="2" />
+							<ArrowLeft className="size-3 rtl:rotate-180" strokeWidth="2" />
 						</button>
 						<button
 							type="button"
@@ -179,9 +182,9 @@
 							class="p-0.5 transition hover:text-base-900 dark:hover:text-base-100"
 							on:click={() => showSource(sourceIdx + 1)}
 						>
-							<ArrowRight className="size-3" strokeWidth="2" />
+							<ArrowRight className="size-3 rtl:rotate-180" strokeWidth="2" />
 						</button>
-						<div class="ml-auto px-0.5 tabular-nums" aria-live="polite">
+						<div class="ms-auto px-0.5 tabular-nums" aria-live="polite">
 							{sourceIdx + 1}/{sources.length}
 						</div>
 					</div>

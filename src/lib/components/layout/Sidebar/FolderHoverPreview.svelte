@@ -18,6 +18,7 @@
 	import Sparkles from '$lib/components/icons/Sparkles.svelte';
 	import Server from '$lib/components/icons/Server.svelte';
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
+	import { isRtlDocument } from '$lib/utils/direction';
 
 	const i18n: any = getContext('i18n');
 
@@ -30,6 +31,7 @@
 	let loading = true;
 	$: details = $folderStates[folder.id]?.details ?? null;
 	$: total = $folderStates[folder.id]?.chatPages[folderChatPageKey()]?.total ?? null;
+	$: previewSide = isRtlDocument($i18n?.language) ? ('left' as const) : ('right' as const);
 
 	$: modelNames = (details?.data?.model_ids ?? []).map(
 		(id) => ($models ?? []).find((model) => model.id === id)?.name ?? id
@@ -51,7 +53,7 @@
 <LinkPreview.Portal>
 	<LinkPreview.Content
 		class="z-[9999] hidden w-[20rem] max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl bg-base-0 text-[0.8125rem] font-normal text-base-900 shadow-[0_16px_40px_-28px_rgba(0,0,0,0.55)] ring-1 ring-base-1000/5 md:block dark:bg-base-850 dark:text-base-100 dark:ring-base-0/10"
-		side="right"
+		side={previewSide}
 		align="start"
 		sideOffset={12}
 	>

@@ -149,7 +149,7 @@
 								name={option === 'split' ? 'split-horizontal' : 'list'}
 								size={13}
 								class="shrink-0 text-base-500"
-							/><span class="flex-1 text-left"
+							/><span class="flex-1 text-start"
 								>{option === 'split' ? $i18n.t('Split') : $i18n.t('Unified')}</span
 							>{#if mode === option}<Check className="size-3" />{/if}</button
 						>{/each}
@@ -195,12 +195,12 @@
 			<div class="border-b border-base-100 dark:border-base-0/5">
 				{#if showFileHeaders}<button
 						type="button"
-						class="flex w-full items-center gap-2 px-3 py-2 text-left"
+						class="flex w-full items-center gap-2 px-3 py-2 text-start"
 						aria-expanded={selectedPath === file.path}
 						aria-controls={`version-diff-file-${index}`}
 						on:click={() => selectFile(file.path)}
 					>
-						<span class:rotate-[-90deg]={selectedPath !== file.path}
+						<span class={selectedPath !== file.path ? 'rotate-[-90deg] rtl:rotate-90' : ''}
 							><ChevronDown className="size-3 shrink-0 text-base-400" /></span
 						>
 						<span class="min-w-0 flex-1 truncate font-mono" title={file.path}>{file.path}</span>
@@ -224,7 +224,7 @@
 							<div class="px-3 py-3 text-base-500" role="alert">
 								{results[file.path].error}<button
 									type="button"
-									class="ml-2 underline"
+									class="ms-2 underline"
 									on:click={() => loadFile(file.path)}>{$i18n.t('Retry')}</button
 								>
 							</div>

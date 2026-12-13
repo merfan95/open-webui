@@ -117,11 +117,10 @@
 >
 	<div class="min-w-0 flex-1">
 		<div
-			dir={$settings?.chatDirection === 'RTL'
-				? 'rtl'
-				: $settings?.chatDirection === 'LTR'
-					? 'ltr'
-					: 'auto'}
+			dir={($settings?.chatDirection ?? '').toLowerCase() === 'ltr' ||
+			($settings?.chatDirection ?? '').toLowerCase() === 'rtl'
+				? $settings.chatDirection.toLowerCase()
+				: undefined}
 			class="relative {embedded
 				? ''
 				: `rounded-2xl border border-base-100/50 dark:border-base-850/50 hover:border-base-200/70 focus-within:border-base-100/70 hover:dark:border-base-800/70 focus-within:dark:border-base-800/70 transition bg-base-0/5 dark:bg-base-500/5 ps-3 pb-2.5 ${contextLabel || quote ? 'pt-1' : 'pt-2.5'}`} {($settings?.highContrastMode ??
@@ -130,7 +129,7 @@
 				: ''}"
 		>
 			{#if contextLabel || quote}
-				<div class="pb-2 {embedded ? '' : 'pe-3'} text-left w-full flex flex-col">
+				<div class="pb-2 {embedded ? '' : 'pe-3'} text-start w-full flex flex-col">
 					{#if contextLabel || onClearContext}
 						<div
 							class="flex items-center justify-between gap-2 text-xs text-base-500 dark:text-base-400"
@@ -146,7 +145,7 @@
 					{#if quote}<div
 							class="{embedded
 								? ''
-								: 'mb-1 mt-1'} border-l-2 border-base-200 dark:border-base-700 ps-2 text-xs text-base-500 break-words"
+								: 'mb-1 mt-1'} border-s-2 border-base-200 dark:border-base-700 ps-2 text-xs text-base-500 break-words"
 							title={quote}
 						>
 							{middleTruncate(quote)}
@@ -156,7 +155,7 @@
 			<div class={embedded ? 'min-h-6 py-0.5' : ''}>
 				<!-- Padding lives inside the scroller so its scrollbar sits in the send-button column. -->
 				<div
-					class="scrollbar-hidden rtl:text-right ltr:text-left bg-transparent dark:text-base-100 outline-hidden w-full resize-none h-fit {embedded
+					class="scrollbar-hidden text-start bg-transparent dark:text-base-100 outline-hidden w-full resize-none h-fit {embedded
 						? 'pe-9'
 						: submitLabel === 'Save'
 							? 'pe-16'

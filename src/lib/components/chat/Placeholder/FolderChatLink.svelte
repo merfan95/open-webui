@@ -13,7 +13,7 @@
 	export let title: string;
 	export let className = '';
 	export let disabled = false;
-	export let side: 'left' | 'right' | 'bottom' | 'top' = 'bottom';
+	export let side: 'left' | 'right' | 'bottom' | 'top' | 'inline-start' | 'inline-end' = 'bottom';
 	export let align: 'start' | 'end' | 'center' = 'start';
 	/** Marks the link for the list's j/k row navigation. */
 	export let rowLink = false;

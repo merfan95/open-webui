@@ -1,11 +1,7 @@
 <!doctype html>
-<html lang="en">
+<html lang="fa-IR" dir="rtl">
 	<head>
 		<meta charset="utf-8" />
-		<!-- LICENSE covers this Open WebUI branding surface, including name, logo,
-		visual, textual, symbolic identifiers, metadata, and surrounding UI.
-		Do not alter, remove, obscure, or replace it except as LICENSE permits:
-		https://docs.openwebui.com/license. -->
 		<link rel="icon" type="image/png" href="/static/favicon.png" crossorigin="use-credentials" />
 		<link
 			rel="icon"
@@ -32,9 +28,16 @@
 			name="viewport"
 			content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
 		/>
-		<meta name="theme-color" content="#121212" />
+		<meta name="theme-color" content="#161210" />
 		<meta name="robots" content="noindex,nofollow" />
 
+		<link
+			rel="preload"
+			href="/assets/fonts/AradFDVF.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin="anonymous"
+		/>
 		<script src="/static/loader.js" defer crossorigin="use-credentials"></script>
 		<link rel="stylesheet" href="/static/custom.css" crossorigin="use-credentials" />
 
@@ -74,13 +77,13 @@
 
 				if (localStorage.theme === 'system') {
 					document.documentElement.classList.add(prefersDarkTheme ? 'dark' : 'light');
-					metaThemeColorTag.setAttribute('content', prefersDarkTheme ? '#121212' : '#ffffff');
+					metaThemeColorTag.setAttribute('content', prefersDarkTheme ? '#161210' : '#FCF8F4');
 				} else if (localStorage.theme === 'light') {
 					document.documentElement.classList.add('light');
-					metaThemeColorTag.setAttribute('content', '#ffffff');
+					metaThemeColorTag.setAttribute('content', '#FCF8F4');
 				} else {
 					document.documentElement.classList.add('dark');
-					metaThemeColorTag.setAttribute('content', '#121212');
+					metaThemeColorTag.setAttribute('content', '#161210');
 				}
 
 				// User theme colours; keep in sync with applyThemeColors in $lib/utils/theme.
@@ -103,9 +106,6 @@
 				};
 				applyThemeColors();
 
-				// LICENSE covers these Open WebUI splash logo assets.
-				// Do not alter, remove, obscure, or replace them except as LICENSE permits:
-				// https://docs.openwebui.com/license.
 				const preloadHref = document.documentElement.classList.contains('dark')
 					? '/static/splash-dark.png'
 					: '/static/splash.png';
@@ -121,11 +121,11 @@
 						if (e.matches) {
 							document.documentElement.classList.add('dark');
 							document.documentElement.classList.remove('light');
-							metaThemeColorTag.setAttribute('content', '#121212');
+							metaThemeColorTag.setAttribute('content', '#161210');
 						} else {
 							document.documentElement.classList.add('light');
 							document.documentElement.classList.remove('dark');
-							metaThemeColorTag.setAttribute('content', '#ffffff');
+							metaThemeColorTag.setAttribute('content', '#FCF8F4');
 						}
 						applyThemeColors();
 					}
@@ -138,9 +138,6 @@
 					'position: absolute; width: auto; height: 6rem; top: 44%; left: 50%; transform: translateX(-50%); display:block;';
 				logo.loading = 'eager';
 				logo.fetchPriority = 'high';
-				// LICENSE covers this Open WebUI splash logo.
-				// Do not alter, remove, obscure, or replace it except as LICENSE permits:
-				// https://docs.openwebui.com/license.
 				logo.src = isDarkMode ? '/static/splash-dark.png' : '/static/splash.png';
 				logo.alt = '';
 
@@ -151,7 +148,7 @@
 			})();
 		</script>
 
-		<title>Open WebUI</title>
+		<title>شرکت تجارت الکترونیک و فناوری</title>
 
 		%sveltekit.head%
 	</head>
@@ -168,10 +165,6 @@
 					overflow-y: scroll !important;
 				}
 			</style>
-
-			<!-- <span style="position: absolute; bottom: 32px; left: 50%; margin: -36px 0 0 -36px">
-				Footer content
-			</span> -->
 		</div>
 	</body>
 
@@ -182,11 +175,11 @@
 		}
 
 		#splash-screen {
-			background: #fff;
+			background: #fcf8f4;
 		}
 
 		html.dark #splash-screen {
-			background: #000;
+			background: #161210;
 		}
 	</style>
 </html>

@@ -25,7 +25,10 @@
 		const rect = dom.getBoundingClientRect();
 		const parent = editor.view.dom.parentElement!;
 		const bounds = parent.getBoundingClientRect();
-		handle.style.left = `${rect.left - bounds.left + parent.scrollLeft - 20}px`;
+		const isRtl = getComputedStyle(dom).direction === 'rtl';
+		handle.style.left = isRtl
+			? `${rect.right - bounds.left + parent.scrollLeft + 4}px`
+			: `${rect.left - bounds.left + parent.scrollLeft - 20}px`;
 		handle.style.top = `${rect.top - bounds.top + parent.scrollTop + (rect.height - handle.offsetHeight) / 2}px`;
 		position = start;
 		end = start + node.nodeSize;

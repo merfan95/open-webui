@@ -1,11 +1,62 @@
+import fs from 'node:fs';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite';
 import { resolveBuildInfo } from './scripts/build-info.js';
 import { resolveThirdPartyNotices } from './scripts/third-party-notices.js';
 
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 
-const backendTarget = process.env.WEBUI_BACKEND_URL || 'http://localhost:8080';
+function svelteStyleCacheFallback(): Plugin {
+	let server: ViteDevServer | undefined;
+	const inFlight = new Set<string>();
+
+	return {
+		name: 'svelte-style-cache-fallback',
+		apply: 'serve',
+		configureServer(devServer) {
+			server = devServer;
+		},
+		async load(id, opts) {
+			if (!server) return;
+			const qIdx = id.indexOf('?');
+			if (qIdx === -1) return;
+			const filename = id.slice(0, qIdx);
+			if (!filename.endsWith('.svelte')) return;
+			const params = new URLSearchParams(id.slice(qIdx + 1));
+			if (
+				!params.has('svelte') ||
+				params.get('type') !== 'style' ||
+				params.has('raw') ||
+				params.has('direct')
+			) {
+				return;
+			}
+			const ssr = !!opts?.ssr;
+			const key = `${ssr ? 'ssr:' : 'dom:'}${id}`;
+			if (inFlight.has(key)) {
+				return { code: '', map: null };
+			}
+			if (!fs.existsSync(filename)) {
+				return;
+			}
+			const root = server.config.root;
+			const requestUrl = filename.startsWith(root + '/')
+				? filename.slice(root.length)
+				: `/@fs/${filename.replace(/^\/+/, '')}`;
+			inFlight.add(key);
+			try {
+				await server.transformRequest(requestUrl, { ssr });
+				const reloaded = await server.pluginContainer.load(id, { ssr });
+				return reloaded ?? { code: '', map: null };
+			} finally {
+				inFlight.delete(key);
+			}
+		}
+	};
+}
+
+const env = loadEnv('development', process.cwd(), '');
+const backendTarget = process.env.WEBUI_BACKEND_URL || env.WEBUI_BACKEND_URL || 'http://localhost:8080';
 const buildInfo = resolveBuildInfo();
 
 const { notices, licensesText } = await resolveThirdPartyNotices();
@@ -16,6 +67,7 @@ export default defineConfig({
 	},
 	plugins: [
 		sveltekit(),
+		svelteStyleCacheFallback(),
 		{
 			name: 'third-party-licenses',
 			apply: 'build',
@@ -67,6 +119,9 @@ export default defineConfig({
 		esbuildOptions: { target: 'es2022' }
 	},
 	server: {
+		fs: {
+			allow: ['branding.json']
+		},
 		proxy: {
 			'/api': {
 				target: backendTarget,

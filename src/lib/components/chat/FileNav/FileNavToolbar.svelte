@@ -144,7 +144,7 @@
 				disabled={!canGoBack}
 				aria-label={$i18n.t('Back')}
 			>
-				<Icon name="chevron-left" size={11} strokeWidth={1.5} />
+				<Icon name="chevron-left" size={11} strokeWidth={1.5} class="rtl:rotate-180" />
 			</button>
 		</Tooltip>
 
@@ -159,7 +159,7 @@
 				disabled={!canGoForward}
 				aria-label={$i18n.t('Forward')}
 			>
-				<Icon name="chevron-right" size={11} strokeWidth={1.5} />
+				<Icon name="chevron-right" size={11} strokeWidth={1.5} class="rtl:rotate-180" />
 			</button>
 		</Tooltip>
 	</div>
@@ -167,6 +167,7 @@
 	{#if typingPath}
 		<input
 			bind:this={pathInput}
+			dir="ltr"
 			value={selectedFile ?? breadcrumbs.at(-1)?.path ?? ''}
 			readonly={!!selectedFile && !onGoToPath}
 			class="min-w-0 flex-1 bg-transparent text-xs text-base-800 outline-hidden dark:text-base-200"
@@ -190,6 +191,7 @@
 	{/if}
 	<div
 		bind:this={breadcrumbEl}
+		dir="ltr"
 		class="flex items-center gap-1.5 flex-1 min-w-0 overflow-x-auto scrollbar-none cursor-text"
 		class:hidden={typingPath}
 		role="textbox"
@@ -322,7 +324,7 @@
 							sortMenuOpen = false;
 						}}
 					>
-						<span class="flex-1 text-left">{$i18n.t('Name')}</span>
+						<span class="flex-1 text-start">{$i18n.t('Name')}</span>
 						{#if sortBy === 'name'}
 							<Icon
 								name="chevron-up"
@@ -342,7 +344,7 @@
 							sortMenuOpen = false;
 						}}
 					>
-						<span class="flex-1 text-left">{$i18n.t('Size')}</span>
+						<span class="flex-1 text-start">{$i18n.t('Size')}</span>
 						{#if sortBy === 'size'}
 							<Icon
 								name="chevron-up"
@@ -362,7 +364,7 @@
 							sortMenuOpen = false;
 						}}
 					>
-						<span class="flex-1 text-left">{$i18n.t('Date Modified')}</span>
+						<span class="flex-1 text-start">{$i18n.t('Date Modified')}</span>
 						{#if sortBy === 'date'}
 							<Icon
 								name="chevron-up"
@@ -383,7 +385,7 @@
 								sortMenuOpen = false;
 							}}
 						>
-							<span class="flex-1 text-left">{$i18n.t('Date Added')}</span>
+							<span class="flex-1 text-start">{$i18n.t('Date Added')}</span>
 							{#if sortBy === 'created'}
 								<Icon
 									name="chevron-up"
@@ -511,7 +513,7 @@
 								}}
 							>
 								<Icon name={mode} size={12} strokeWidth={1.4} />
-								<span class="flex-1 text-left"
+								<span class="flex-1 text-start"
 									>{mode === 'grid' ? $i18n.t('Grid view') : $i18n.t('List view')}</span
 								>
 								{#if viewMode === mode}

@@ -42,7 +42,7 @@
 	>
 		<span class="min-w-0 truncate">{title}</span>
 		<ChevronRight
-			className="size-3.5 shrink-0 text-base-400/70 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 dark:text-base-500/70"
+			className="size-3.5 shrink-0 text-base-400/70 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 dark:text-base-500/70 rtl:rotate-180"
 			strokeWidth="2"
 		/>
 	</button>
@@ -52,7 +52,7 @@
 			{#if canCreateNew && !loading}
 				<button
 					type="button"
-					class="text-left"
+					class="text-start"
 					on:click={async () => {
 						show = false;
 						await onNewChat?.();

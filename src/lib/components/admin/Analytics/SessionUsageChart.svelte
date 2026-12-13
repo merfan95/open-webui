@@ -81,71 +81,73 @@
 					>{/if}
 			</span>
 		</figcaption>
-		<div class="relative h-40 pl-12">
-			{#each [ceiling, ceiling * 0.75, ceiling / 2, ceiling * 0.25, 0] as value}
-				<div
-					class="absolute inset-x-0 flex items-center gap-2 pointer-events-none translate-y-1/2"
-					style:bottom={`${(100 * value) / ceiling}%`}
-				>
-					<span class="w-10 shrink-0 text-right text-[0.6875rem] tabular-nums"
-						>{formatter.format(value)}</span
+		<div dir="ltr">
+			<div class="relative h-40 pl-12">
+				{#each [ceiling, ceiling * 0.75, ceiling / 2, ceiling * 0.25, 0] as value}
+					<div
+						class="absolute inset-x-0 flex items-center gap-2 pointer-events-none translate-y-1/2"
+						style:bottom={`${(100 * value) / ceiling}%`}
 					>
-					<span class="h-px flex-1 bg-base-100 dark:bg-base-850/50"></span>
-				</div>
-			{/each}
-			<div
-				bind:this={plot}
-				bind:clientWidth={width}
-				class="relative flex h-full"
-				role="group"
-				aria-label={$i18n.t('Use arrow keys to explore the chart')}
-			>
-				{#each bars as bar, index (bar.first)}
-					<button
-						type="button"
-						data-usage-bar
-						class="relative flex-1 min-w-0 flex items-end justify-center focus-visible:outline focus-visible:outline-1 focus-visible:outline-base-400"
-						tabindex={index === active ? 0 : -1}
-						aria-label={description(bar)}
-						title={description(bar)}
-						on:mouseenter={() => (active = index)}
-						on:focus={() => (active = index)}
-						on:keydown={(event) => navigate(event, index)}
-						on:click={() => onSelect(bar.offset)}
-					>
-						<span
-							class="w-3/4 max-w-12 h-full flex flex-col-reverse"
-							aria-hidden="true"
-							style:color={bar.model_id ? modelColor(bar.model_id) : 'var(--color-base-400)'}
+						<span class="w-10 shrink-0 text-right text-[0.6875rem] tabular-nums"
+							>{formatter.format(value)}</span
 						>
-							{#if !bar.recorded}<span class="absolute bottom-0 text-[0.6875rem] leading-none"
-									>-</span
-								>
-							{:else if total(bar) === 0}<span class="h-px w-full bg-current"></span>
-							{:else}
-								<span
-									class="block shrink-0 bg-current opacity-45"
-									style:height={`${(100 * (bar.input_tokens ?? 0)) / ceiling}%`}
-								></span>
-								<span
-									class="block shrink-0 bg-current"
-									style:height={`${(100 * (bar.output_tokens ?? 0)) / ceiling}%`}
-								></span>
-							{/if}
-						</span>
-						{#if bar.errors}<span
-								aria-hidden="true"
-								class="absolute top-0 size-1.5 bg-base-400 dark:bg-base-500"
-							></span>{/if}
-					</button>
+						<span class="h-px flex-1 bg-base-100 dark:bg-base-850/50"></span>
+					</div>
 				{/each}
+				<div
+					bind:this={plot}
+					bind:clientWidth={width}
+					class="relative flex h-full"
+					role="group"
+					aria-label={$i18n.t('Use arrow keys to explore the chart')}
+				>
+					{#each bars as bar, index (bar.first)}
+						<button
+							type="button"
+							data-usage-bar
+							class="relative flex-1 min-w-0 flex items-end justify-center focus-visible:outline focus-visible:outline-1 focus-visible:outline-base-400"
+							tabindex={index === active ? 0 : -1}
+							aria-label={description(bar)}
+							title={description(bar)}
+							on:mouseenter={() => (active = index)}
+							on:focus={() => (active = index)}
+							on:keydown={(event) => navigate(event, index)}
+							on:click={() => onSelect(bar.offset)}
+						>
+							<span
+								class="w-3/4 max-w-12 h-full flex flex-col-reverse"
+								aria-hidden="true"
+								style:color={bar.model_id ? modelColor(bar.model_id) : 'var(--color-base-400)'}
+							>
+								{#if !bar.recorded}<span class="absolute bottom-0 text-[0.6875rem] leading-none"
+										>-</span
+									>
+								{:else if total(bar) === 0}<span class="h-px w-full bg-current"></span>
+								{:else}
+									<span
+										class="block shrink-0 bg-current opacity-45"
+										style:height={`${(100 * (bar.input_tokens ?? 0)) / ceiling}%`}
+									></span>
+									<span
+										class="block shrink-0 bg-current"
+										style:height={`${(100 * (bar.output_tokens ?? 0)) / ceiling}%`}
+									></span>
+								{/if}
+							</span>
+							{#if bar.errors}<span
+									aria-hidden="true"
+									class="absolute top-0 size-1.5 bg-base-400 dark:bg-base-500"
+								></span>{/if}
+						</button>
+					{/each}
+				</div>
 			</div>
-		</div>
-		<div class="ml-12 mt-2 flex justify-between text-[0.625rem] tabular-nums">
-			<!-- {$i18n.t('Response order')} -->
-			<span>{bars[0].first}</span><span>{$i18n.t('Response order')}</span><span
-				>{bars[bars.length - 1].last}</span
-			>
+			<div class="ml-12 mt-2 flex justify-between text-[0.625rem] tabular-nums">
+				<!-- {$i18n.t('Response order')} -->
+				<span>{bars[0].first}</span><span>{$i18n.t('Response order')}</span><span
+					>{bars[bars.length - 1].last}</span
+				>
+			</div>
 		</div>
 		{#if current}
 			<div

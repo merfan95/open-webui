@@ -6,7 +6,7 @@
 	import { beforeNavigate } from '$app/navigation';
 	export let id = '';
 	import { get } from 'svelte/store';
-	import { socket, user, config, showSidebar, channels, settings, mobile } from '$lib/stores';
+	import { WEBUI_NAME, socket, user, config, showSidebar, channels, settings, mobile } from '$lib/stores';
 	import { canUseEncryption, consumeEntry, Conversation, type State } from '$lib/encryption/client';
 
 	import Navbar from '$lib/components/channel/Navbar.svelte';
@@ -114,14 +114,14 @@
 	import PageTitle from '$lib/components/common/PageTitle.svelte';
 </script>
 
-<PageTitle title={$i18n.t('Encrypted chat') + ' \u00b7 Open WebUI'} />
+<PageTitle title={`${$i18n.t('Encrypted chat')} \u00b7 ${$WEBUI_NAME}`} />
 <div
 	class="h-full max-h-full w-full min-w-0 flex flex-col {$showSidebar && !pageTab
 		? 'md:max-w-[calc(100%-var(--sidebar-width))]'
 		: ''}"
 >
 	<Navbar channel={channelInfo} readOnly>
-		<span slot="status" class="ml-2 shrink-0 text-[0.6875rem] text-base-500 dark:text-base-400"
+		<span slot="status" class="ms-2 shrink-0 text-[0.6875rem] text-base-500 dark:text-base-400"
 			>{$i18n.t('Encrypted')}</span
 		>
 		<svelte:fragment slot="actions">
@@ -252,15 +252,14 @@
 			<div
 				id="message-input-container"
 				class="flex-1 flex flex-col relative w-full shadow-sm rounded-2xl border border-base-100/60 dark:border-base-800/50 hover:border-base-100 focus-within:border-base-100 hover:dark:border-base-800 focus-within:dark:border-base-800 transition bg-base-0 dark:bg-base-400/5 dark:text-base-100"
-				dir={$settings?.chatDirection === 'RTL'
-					? 'rtl'
-					: $settings?.chatDirection === 'LTR'
-						? 'ltr'
-						: 'auto'}
+				dir={($settings?.chatDirection ?? '').toLowerCase() === 'ltr' ||
+				($settings?.chatDirection ?? '').toLowerCase() === 'rtl'
+					? $settings.chatDirection.toLowerCase()
+					: undefined}
 			>
 				<div class="px-2" spellcheck="false">
 					<div
-						class="scrollbar-hidden rtl:text-right ltr:text-left bg-transparent dark:text-base-100 outline-hidden w-full pt-2 pb-0.5 px-1 resize-none h-fit max-h-96 overflow-auto"
+						class="scrollbar-hidden text-start bg-transparent dark:text-base-100 outline-hidden w-full pt-2 pb-0.5 px-1 resize-none h-fit max-h-96 overflow-auto"
 					>
 						<RichTextInput
 							id="chat-input"
@@ -294,7 +293,7 @@
 					</div>
 				</div>
 				<div class="flex items-center justify-end gap-2 px-2 pb-2 pt-1">
-					{#if oversized}<span class="mr-auto text-xs text-base-500" role="status"
+					{#if oversized}<span class="me-auto text-xs text-base-500" role="status"
 							>{$i18n.t('Message exceeds the 16 KiB limit.')}</span
 						>{/if}
 					<Tooltip content={$i18n.t('Send message')}>
@@ -354,7 +353,7 @@
 						>{verified.has(member.fingerprint) ? $i18n.t('Verified') : $i18n.t('Verify')}</span
 					>
 					<ChevronRight
-						className="size-3 shrink-0 text-base-400 transition-transform group-open:rotate-90"
+						className="size-3 shrink-0 text-base-400 transition-transform group-[:not([open])]:rtl:rotate-180 group-open:rotate-90"
 					/>
 				</summary>
 				<div class="mx-2 mb-2 rounded-lg bg-base-50/60 p-2.5 dark:bg-base-850/60">

@@ -284,7 +284,7 @@
 
 		{#if (includeUsers && filteredUsers.length > 0) || (includeGroups && filteredGroups.length > 0) || filteredTeams.length > 0 || filteredApps.length > 0}
 			<div class="scrollbar-hidden relative whitespace-nowrap w-full max-w-full">
-				<div class=" text-sm text-left text-base-500 dark:text-base-400 w-full max-w-full">
+				<div class=" text-sm text-start text-base-500 dark:text-base-400 w-full max-w-full">
 					<div class="w-full max-h-96 overflow-y-auto rounded-lg">
 						{#if filteredTeams.length > 0}
 							<div class="text-xs text-base-500 mb-1 mx-1">
@@ -371,7 +371,7 @@
 											class="px-3 py-1 font-normal text-base-900 dark:text-base-0 flex-1 min-w-0"
 										>
 											<div class="flex items-center gap-2">
-												<ProfilePreview {user} side="right" align="center" sideOffset={6}>
+												<ProfilePreview {user} side="inline-end" align="center" sideOffset={6}>
 													<img
 														class="rounded-2xl w-6 h-6 object-cover flex-shrink-0"
 														src={`${WEBUI_API_BASE_URL}/users/${user.id}/profile/image`}
@@ -380,7 +380,7 @@
 												</ProfilePreview>
 												<button
 													type="button"
-													class="min-w-0 truncate text-left font-normal"
+													class="min-w-0 truncate text-start font-normal"
 													aria-pressed={userIds.includes(user.id)}
 													on:click={() => toggleUser(user)}>{user.name}</button
 												>

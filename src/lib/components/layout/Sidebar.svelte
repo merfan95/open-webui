@@ -144,6 +144,7 @@
 	import EyeSlashIcon from '../icons/EyeSlash.svelte';
 	import PlusIcon from './Sidebar/icons/Plus.svelte';
 	import MobileSwipePanel from '../common/MobileSwipePanel.svelte';
+	import { isRtlDocument } from '$lib/utils/direction';
 
 	const DEFAULT_PINNED_ITEMS = ['notes', 'workspace'];
 	const SIDEBAR_SECTIONS = ['teams', 'models', 'notes', 'channels', 'folders', 'chats'];
@@ -1068,7 +1069,8 @@
 	};
 
 	const resizeSidebarHandler = (endClientX: number) => {
-		const dx = endClientX - startClientX;
+		const isRtlDir = typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
+		const dx = isRtlDir ? startClientX - endClientX : endClientX - startClientX;
 		const newSidebarWidth = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, startWidth + dx));
 
 		sidebarWidth.set(newSidebarWidth);
@@ -1079,7 +1081,9 @@
 		if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
 
 		e.preventDefault();
-		const delta = e.key === 'ArrowLeft' ? -10 : 10;
+		const isRtlDir = typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
+		const dirSign = isRtlDir ? -1 : 1;
+		const delta = (e.key === 'ArrowLeft' ? -10 : 10) * dirSign;
 		sidebarWidth.set(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, ($sidebarWidth ?? 245) + delta)));
 		localStorage.setItem('sidebarWidth', String($sidebarWidth));
 	};
@@ -1332,6 +1336,7 @@
 	};
 
 	const isWindows = /Windows/i.test(navigator.userAgent);
+	$: isRtl = isRtlDocument($i18n?.language);
 </script>
 
 <!-- Which sections show; in every section's ⋯ menu and the user menu, the way back once all are hidden. -->
@@ -1344,10 +1349,10 @@
 		<button
 			slot="trigger"
 			type="button"
-			class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl px-2 text-left text-[0.8125rem] outline-hidden"
+			class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl px-2 text-start text-[0.8125rem] outline-hidden"
 		>
 			<Sidebar className="size-3.5" />
-			<span class="min-w-0 flex-1 truncate text-left">{$i18n.t('Sidebar')}</span>
+			<span class="min-w-0 flex-1 truncate text-start">{$i18n.t('Sidebar')}</span>
 			<ChevronRight className="size-3.5 shrink-0 text-base-400 rtl:rotate-180" />
 		</button>
 		{#each availableSections as section (section)}
@@ -1358,7 +1363,7 @@
 				aria-checked={shown}
 				on:click={() => toggleSection(section)}
 			>
-				<span class="flex-1 text-left">{sectionLabels[section]}</span>
+				<span class="flex-1 text-start">{sectionLabels[section]}</span>
 				{#if shown}<CheckIcon className="size-3! shrink-0" />{/if}
 			</button>
 		{/each}
@@ -1490,6 +1495,7 @@
 <MobileSwipePanel
 	open={$showSidebar}
 	enabled={$mobile}
+	side={isRtl ? 'right' : 'left'}
 	blocked={!!$showTabs}
 	width={$mobile ? mobileWidth : $sidebarWidth}
 	onOpenChange={(open) => showSidebar.set(open)}
@@ -1502,7 +1508,7 @@
 
 	{#if visible}
 		<div
-			class="fixed md:hidden z-40 top-0 right-0 left-0 bottom-0 bg-base-1000 w-full min-h-screen h-screen flex justify-center overflow-hidden overscroll-contain {progress >
+			class="fixed md:hidden z-40 inset-0 bg-base-1000 w-full min-h-screen h-screen flex justify-center overflow-hidden overscroll-contain {progress >
 			0.02
 				? ''
 				: 'pointer-events-none'}"
@@ -1538,7 +1544,11 @@
 			aria-label={$i18n.t(inboxOpened ? 'Notifications' : 'Chat history')}
 		>
 			<div
-				class="flex flex-col flex-1 {isWindows ? 'cursor-pointer' : 'cursor-[e-resize]'}"
+				class="flex flex-col flex-1 {isWindows
+					? 'cursor-pointer'
+					: isRtl
+						? 'cursor-[w-resize]'
+						: 'cursor-[e-resize]'}"
 				role="presentation"
 				on:click={async () => {
 					showSidebar.set(!$showSidebar);
@@ -1549,14 +1559,16 @@
 				<div class="pb-0.5">
 					<Tooltip
 						content={$showSidebar ? $i18n.t('Close Sidebar') : $i18n.t('Open Sidebar')}
-						placement="right"
+						placement={isRtl ? 'left' : 'right'}
 					>
 						<button
 							bind:this={openSidebarButton}
 							id="sidebar-open-button"
 							class="flex size-8.5 shrink-0 items-center justify-center transition group {isWindows
 								? 'cursor-pointer'
-								: 'cursor-[e-resize]'}"
+								: isRtl
+									? 'cursor-[w-resize]'
+									: 'cursor-[e-resize]'}"
 							aria-label={`${$i18n.t('Open Sidebar')}${$config?.features?.enable_notifications && $inboxCount ? ` · ${$i18n.t('Notifications')} (${$inboxCount})` : ''}`}
 						>
 							<div
@@ -1572,7 +1584,9 @@
 								/>
 
 								<Sidebar className="size-4 hidden group-hover:flex" />
-								<InboxBadge className="-top-0.5 -translate-x-0.5 text-[0.5625rem]" />
+								<InboxBadge
+									className="-top-0.5 ltr:-translate-x-0.5 rtl:translate-x-0.5 text-[0.5625rem]"
+								/>
 							</div>
 						</button>
 					</Tooltip>
@@ -1583,7 +1597,7 @@
 						{@const meta = getMenuItemMeta(itemId)}
 						{#if itemId === 'newChat'}
 							<div class="">
-								<Tooltip content={$i18n.t('New Chat')} placement="right">
+								<Tooltip content={$i18n.t('New Chat')} placement={isRtl ? 'left' : 'right'}>
 									<a
 										class=" cursor-pointer flex h-7.5 w-8 items-center justify-center transition group"
 										href="/"
@@ -1606,7 +1620,7 @@
 							</div>
 						{:else if itemId === 'search'}
 							<div>
-								<Tooltip content={$i18n.t('Search')} placement="right">
+								<Tooltip content={$i18n.t('Search')} placement={isRtl ? 'left' : 'right'}>
 									<button
 										class=" cursor-pointer flex h-7.5 w-8 items-center justify-center transition group"
 										on:click={(e) => {
@@ -1628,7 +1642,7 @@
 							</div>
 						{:else if meta && isMenuItemVisible(itemId)}
 							<div class="">
-								<Tooltip content={$i18n.t(meta.label)} placement="right">
+								<Tooltip content={$i18n.t(meta.label)} placement={isRtl ? 'left' : 'right'}>
 									<a
 										class=" cursor-pointer flex h-7.5 w-8 items-center justify-center transition group"
 										href={meta.href}
@@ -1688,7 +1702,7 @@
 										/>
 
 										{#if $config?.features?.enable_user_status}
-											<div class="absolute -bottom-0.5 -right-0.5">
+											<div class="absolute -bottom-0.5 -end-0.5">
 												<span class="relative flex size-2.5">
 													<span
 														class="relative inline-flex size-2.5 rounded-full {true
@@ -1723,7 +1737,7 @@
 				? visible
 					? 'bg-base-50 dark:bg-base-950 z-50'
 					: 'bg-transparent z-0 pointer-events-none'
-				: `bg-base-50 dark:bg-base-950 z-50 ${$showSidebar ? '' : 'pointer-events-none'}`} shrink-0 text-base-700 dark:text-base-300 text-[0.8125rem] leading-5 fixed top-0 left-0 overflow-x-hidden
+				: `bg-base-50 dark:bg-base-950 z-50 ${$showSidebar ? '' : 'pointer-events-none'}`} shrink-0 text-base-700 dark:text-base-300 text-[0.8125rem] leading-5 fixed top-0 start-0 overflow-x-hidden
         "
 			style={$mobile
 				? `${panelStyle} --sidebar-width: ${mobileWidth}px;`
@@ -1736,7 +1750,7 @@
 				<div
 					class="sidebar {$mobile
 						? 'px-0.75 pt-1 pb-1 -mb-2'
-						: 'px-1 pt-0.5 pb-0.5'} flex shrink-0 justify-between space-x-1 text-base-600 dark:text-base-400 sticky top-0 z-10"
+						: 'px-1 pt-0.5 pb-0.5'} flex shrink-0 justify-between gap-1 text-base-600 dark:text-base-400 sticky top-0 z-10"
 				>
 					<a
 						class="flex items-center rounded-xl size-8.5 {$mobile
@@ -1781,7 +1795,9 @@
 								bind:this={closeSidebarButton}
 								class="flex size-[1.875rem] justify-center items-center rounded-lg hover:bg-base-100 dark:hover:bg-base-900 transition {isWindows
 									? 'cursor-pointer'
-									: 'cursor-[w-resize]'}"
+									: isRtl
+										? 'cursor-[e-resize]'
+										: 'cursor-[w-resize]'}"
 								on:click={async () => {
 									showSidebar.set(!$showSidebar);
 									await tick();
@@ -1833,23 +1849,23 @@
 								{@const meta = getMenuItemMeta(itemId)}
 								{#if itemId === 'newChat'}
 									<div
-										class="px-1 flex justify-center text-base-700 dark:text-base-300"
+										class="px-1.5 mb-1 flex justify-center text-base-700 dark:text-base-300"
 										data-id={itemId}
 									>
 										<a
 											id="sidebar-new-chat-button"
-											class="group grow flex items-center space-x-2 rounded-xl h-7.5 px-2 hover:bg-base-100 dark:hover:bg-base-900 transition outline-none"
+											class="group grow flex items-center gap-2 rounded-xl h-8 px-2.5 bg-[var(--brand-primary-soft)]/70 border border-[var(--brand-primary-border)]/70 text-[var(--brand-primary-text)] hover:bg-[var(--brand-primary-soft-hover)] transition outline-none"
 											href="/"
 											draggable="false"
 											on:click={newChatHandler}
 											aria-label={$i18n.t('New Chat')}
 										>
 											<div class="self-center flex size-4 shrink-0 items-center justify-center">
-												<EditPencilIcon className="size-3.75" strokeWidth="1.5" />
+												<EditPencilIcon className="size-3.75" strokeWidth="1.75" />
 											</div>
 
 											<div class="flex flex-1 self-center translate-y-[0.5px]">
-												<div class=" self-center text-[0.8125rem] leading-5">
+												<div class=" self-center text-[0.8125rem] font-medium leading-5">
 													{$i18n.t('New Chat')}
 												</div>
 											</div>
@@ -1864,7 +1880,7 @@
 									>
 										<button
 											id="sidebar-search-button"
-											class="group grow flex items-center space-x-2 rounded-xl h-7.5 px-2 hover:bg-base-100 dark:hover:bg-base-900 transition outline-none"
+											class="group grow flex items-center gap-2 rounded-xl h-7.5 px-2 hover:bg-base-100 dark:hover:bg-base-900 transition outline-none"
 											on:click={() => {
 												showSearch.set(true);
 											}}
@@ -1890,7 +1906,7 @@
 									>
 										<a
 											id="sidebar-{itemId}-button"
-											class="grow flex items-center space-x-2 rounded-xl h-7.5 px-2 transition hover:bg-base-100 dark:hover:bg-base-900"
+											class="grow flex items-center gap-2 rounded-xl h-7.5 px-2 transition hover:bg-base-100 dark:hover:bg-base-900"
 											href={meta.href}
 											on:click={itemClickHandler}
 											draggable="true"
@@ -2118,9 +2134,9 @@
 																<button
 																	slot="trigger"
 																	type="button"
-																	class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl px-2 text-left text-[0.8125rem] outline-hidden"
+																	class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl px-2 text-start text-[0.8125rem] outline-hidden"
 																>
-																	<span class="min-w-0 flex-1 truncate text-left">{menu.label}</span
+																	<span class="min-w-0 flex-1 truncate text-start">{menu.label}</span
 																	>
 																	<span class="truncate text-base-500 dark:text-base-400"
 																		>{current.label}</span
@@ -2140,7 +2156,7 @@
 																				setFolderListView(menu.key, choice.value);
 																		}}
 																	>
-																		<span class="flex-1 text-left">{choice.label}</span>
+																		<span class="flex-1 text-start">{choice.label}</span>
 																		{#if choice.value === current.value}<CheckIcon
 																				className="size-3! shrink-0"
 																			/>{/if}
@@ -2340,9 +2356,9 @@
 																<button
 																	slot="trigger"
 																	type="button"
-																	class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl px-2 text-left text-[0.8125rem] outline-hidden"
+																	class="flex h-[1.6875rem] w-full cursor-pointer select-none items-center gap-2 rounded-xl px-2 text-start text-[0.8125rem] outline-hidden"
 																>
-																	<span class="min-w-0 flex-1 truncate text-left">{menu.label}</span
+																	<span class="min-w-0 flex-1 truncate text-start">{menu.label}</span
 																	>
 																	<span class="truncate text-base-500 dark:text-base-400"
 																		>{current?.label}</span
@@ -2365,7 +2381,7 @@
 																			}
 																		}}
 																	>
-																		<span class="flex-1 text-left">{choice.label}</span>
+																		<span class="flex-1 text-start">{choice.label}</span>
 																		{#if choice.value === current?.value}<CheckIcon
 																				className="size-3! shrink-0"
 																			/>{/if}
@@ -2457,7 +2473,7 @@
 														name={$i18n.t('Pinned')}
 													>
 														<div
-															class="ml-3 pl-1 mt-[0.0625rem] flex flex-col overflow-y-auto scrollbar-hidden border-s border-base-100 dark:border-base-900 text-base-700 dark:text-base-300"
+															class="ms-3 ps-1 mt-[0.0625rem] flex flex-col overflow-y-auto scrollbar-hidden border-s border-base-100 dark:border-base-900 text-base-700 dark:text-base-300"
 															role="list"
 														>
 															{#each $pinnedChats as chat, idx (`pinned-chat-${chat?.id ?? idx}`)}
@@ -2504,7 +2520,7 @@
 															<div role="listitem">
 																{#if idx === 0 || (idx > 0 && chat.time_range !== $chats[idx - 1].time_range)}
 																	<h3
-																		class="w-full pl-2.5 text-xs text-base-500 dark:text-base-500 font-normal {idx ===
+																		class="w-full ps-2.5 text-xs text-base-500 dark:text-base-500 font-normal {idx ===
 																		0
 																			? ''
 																			: 'pt-4'} pb-1"
@@ -2666,7 +2682,7 @@
 									type="button"
 									class=" flex items-center rounded-xl py-1.5 px-1.5 w-full hover:bg-base-100 dark:hover:bg-base-900 transition"
 								>
-									<div class=" self-center mr-3 relative flex-shrink-0">
+									<div class=" self-center me-3 relative flex-shrink-0">
 										<img
 											src={`${WEBUI_API_BASE_URL}/users/${$user?.id}/profile/image`}
 											class="size-5.5 object-cover rounded-full"
@@ -2675,7 +2691,7 @@
 										/>
 
 										{#if $config?.features?.enable_user_status}
-											<div class="absolute -bottom-0.5 -right-0.5">
+											<div class="absolute -bottom-0.5 -end-0.5">
 												<span class="relative flex size-2.5">
 													<span
 														class="relative inline-flex size-2.5 rounded-full {true
@@ -2697,7 +2713,7 @@
 
 		{#if !$mobile && visible}
 			<div
-				class="relative flex items-center justify-center group border-r border-base-50 dark:border-base-850/30 hover:border-base-200 dark:hover:border-base-800 transition z-20 bg-transparent p-0 appearance-none"
+				class="relative flex items-center justify-center group border-e border-base-50 dark:border-base-850/30 hover:border-base-200 dark:hover:border-base-800 transition z-20 bg-transparent p-0 appearance-none"
 				id="sidebar-resizer"
 				on:pointerdown={resizeStartHandler}
 				on:keydown={resizeKeyHandler}
@@ -2710,7 +2726,7 @@
 				aria-valuemax={MAX_WIDTH}
 			>
 				<div
-					class=" absolute -left-1.5 -right-1.5 -top-0 -bottom-0 z-20 cursor-col-resize bg-transparent"
+					class=" absolute -inset-x-1.5 inset-y-0 z-20 cursor-col-resize bg-transparent"
 					style="touch-action: none;"
 				></div>
 			</div>

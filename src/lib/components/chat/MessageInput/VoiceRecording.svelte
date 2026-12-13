@@ -517,7 +517,7 @@
 		</span>
 	</div>
 
-	<div class="flex h-6 min-w-0 flex-1 items-center overflow-hidden" dir="rtl">
+	<div class="flex h-6 min-w-0 flex-1 items-center overflow-hidden">
 		<div
 			class="flex h-6 w-full max-w-full flex-wrap items-center gap-[3px] overflow-hidden transition-opacity {loading
 				? 'opacity-30'

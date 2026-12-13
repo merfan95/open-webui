@@ -22,7 +22,7 @@
 
 	$: outerClass =
 		variant === 'settings'
-			? `${outerClassName} h-7 items-center rounded-lg border border-base-100/50 bg-base-50/40 px-2 transition-colors focus-within:border-blue-400 dark:border-base-0/[0.04] dark:bg-base-0/[0.03] dark:focus-within:border-blue-500`
+			? `${outerClassName} h-7 items-center rounded-lg border border-base-100/50 bg-base-50/40 px-2 transition-colors focus-within:border-[var(--brand-primary)] dark:border-base-0/[0.04] dark:bg-base-0/[0.03] dark:focus-within:border-[var(--brand-primary)]`
 			: outerClassName;
 	$: inputBaseClass =
 		variant === 'settings'
@@ -33,8 +33,8 @@
 	}`;
 	$: buttonClass =
 		variant === 'settings'
-			? `min-w-6 pl-2 bg-transparent text-base-400 transition hover:text-base-700 dark:text-base-500 dark:hover:text-base-300 ${showButtonClassName}`
-			: `min-w-6 pl-1.5 bg-transparent transition ${showButtonClassName}`;
+			? `min-w-6 ps-2 bg-transparent text-base-400 transition hover:text-base-700 dark:text-base-500 dark:hover:text-base-300 ${showButtonClassName}`
+			: `min-w-6 ps-1.5 bg-transparent transition ${showButtonClassName}`;
 </script>
 
 <div class="relative {outerClass}">

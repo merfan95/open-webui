@@ -154,7 +154,7 @@
 	<button
 		type="button"
 		class={plain
-			? 'flex w-full min-w-0 items-center text-left text-xs font-normal leading-6 text-base-700 dark:text-base-300'
+			? 'flex w-full min-w-0 items-center text-start text-xs font-normal leading-6 text-base-700 dark:text-base-300'
 			: 'relative h-8 max-w-[11rem] flex items-center gap-1.5 px-2.5 py-1.5 bg-transparent rounded-2xl text-xs font-normal text-base-600 transition hover:text-base-900 dark:text-base-400 dark:hover:text-base-100'}
 	>
 		{#if plain}{:else if target_type === 'channel'}
@@ -227,7 +227,7 @@
 							{#if target_type === 'chat' && folder_id}
 								<Check className="size-3.5" strokeWidth="2" />
 							{/if}
-							<ChevronRight />
+							<ChevronRight className="size-3.5 rtl:rotate-180" />
 						</div>
 					</button>
 
@@ -250,7 +250,7 @@
 							{#if target_type === 'channel'}
 								<Check className="size-3.5" strokeWidth="2" />
 							{/if}
-							<ChevronRight />
+							<ChevronRight className="size-3.5 rtl:rotate-180" />
 						</div>
 					</button>
 
@@ -301,7 +301,7 @@
 						class="flex h-[1.6875rem] w-full shrink-0 cursor-pointer items-center gap-2 rounded-xl px-2 text-[0.8125rem] hover:bg-base-50/40 dark:hover:bg-base-800/40"
 						on:click={() => (tab = '')}
 					>
-						<ChevronLeft />
+						<ChevronLeft className="size-3.5 rtl:rotate-180" />
 						<span>{$i18n.t('Folders')}</span>
 					</button>
 
@@ -357,7 +357,7 @@
 						class="flex h-[1.6875rem] w-full shrink-0 cursor-pointer items-center gap-2 rounded-xl px-2 text-[0.8125rem] hover:bg-base-50/40 dark:hover:bg-base-800/40"
 						on:click={() => (tab = '')}
 					>
-						<ChevronLeft />
+						<ChevronLeft className="size-3.5 rtl:rotate-180" />
 						<span>{$i18n.t('Channels')}</span>
 					</button>
 

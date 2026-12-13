@@ -193,13 +193,9 @@
 			: (id === $chatId && !$selectedFolder) || id === $activeChatTabId);
 	$: chatItemClass = ` w-full flex justify-between rounded-xl px-2 py-1.5 ${
 		current || confirmEdit
-			? ($settings?.highContrastMode ?? false)
-				? 'bg-base-1000/[0.035] dark:bg-base-0/[0.06] selected'
-				: 'bg-base-1000/[0.035] dark:bg-base-0/[0.045] selected'
+			? 'bg-[var(--brand-primary-soft)] text-[var(--brand-primary-text)] border border-[var(--brand-primary-border)]/60 selected'
 			: selected || multiSelected
-				? ($settings?.highContrastMode ?? false)
-					? 'bg-base-1000/[0.035] dark:bg-base-0/[0.055] selected'
-					: 'bg-base-1000/[0.035] dark:bg-base-0/[0.045] selected'
+				? 'bg-[var(--brand-primary-soft)]/70 text-[var(--brand-primary-text)] selected'
 				: $mobile
 					? ''
 					: ' hover:bg-base-100 dark:hover:bg-base-900 group-hover:bg-base-100 dark:group-hover:bg-base-900'
@@ -639,7 +635,7 @@
 
 {#snippet chatItemContent()}
 	{#if pendingApproval || active || unread}
-		<div class="shrink-0 self-center pr-2">
+		<div class="shrink-0 self-center pe-2">
 			<div class="size-3 flex items-center justify-center">
 				{#if pendingApproval}
 					<div
@@ -651,7 +647,7 @@
 				{:else if active}
 					<Spinner className="size-3" />
 				{:else}
-					<div class="size-1.5 bg-sky-500 rounded-full"></div>
+					<div class="size-1.5 bg-[var(--brand-primary)] rounded-full"></div>
 				{/if}
 			</div>
 		</div>
@@ -660,10 +656,10 @@
 	<div class="flex self-center flex-1 w-full min-w-0">
 		<div
 			dir="auto"
-			class="text-left self-center overflow-hidden w-full h-5 truncate {unread
+			class="ltr:text-left rtl:text-right self-center overflow-hidden w-full h-5 truncate {unread
 				? 'font-normal text-base-800 dark:text-base-200'
 				: ''} {($mobile || showInlineActions) && (!readonly || canRename) && !selecting
-				? 'pr-12'
+				? 'pe-12'
 				: ''}"
 		>
 			{title}
@@ -681,7 +677,7 @@
 	<!-- Time ago indicator -->
 	{#if (updatedAt ?? createdAt) && !showInlineActions && !($mobile && (!readonly || canRename))}
 		<div
-			class="shrink-0 self-center text-[0.625rem] text-base-400 dark:text-base-500 pl-2"
+			class="shrink-0 self-center text-[0.625rem] text-base-400 dark:text-base-500 ps-2"
 			aria-hidden="true"
 		>
 			{formatTimeAgo((updatedAt ?? createdAt) as number)}
@@ -758,7 +754,7 @@
 				aria-label={$i18n.t('Rename')}
 				id="chat-title-input-{id}"
 				bind:value={chatTitle}
-				class=" bg-transparent w-full outline-hidden mr-10"
+				class=" bg-transparent w-full outline-hidden me-10"
 				placeholder={generating ? $i18n.t('Generating...') : ''}
 				disabled={generating}
 				on:keydown={chatTitleInputKeydownHandler}
@@ -788,7 +784,7 @@
 					aria-checked={multiSelected}
 					disabled={readonly || $selectionBusy}
 					aria-label={$i18n.t('Select {{name}}', { name: title })}
-					class="mr-2 flex size-3.5 shrink-0 self-center items-center justify-center rounded border disabled:opacity-40 {multiSelected
+					class="me-2 flex size-3.5 shrink-0 self-center items-center justify-center rounded border disabled:opacity-40 {multiSelected
 						? 'border-base-900 bg-base-900 text-base-0 dark:border-base-200 dark:bg-base-200 dark:text-base-900'
 						: 'border-base-300 dark:border-base-600'}"
 					on:click|stopPropagation={(event) => chatSelection?.select(id, event.shiftKey)}
@@ -797,7 +793,7 @@
 				</button>
 			{/if}
 			{#if ownerUserId || participants.length > 1}
-				<div class="flex items-center self-center shrink-0 mr-2">
+				<div class="flex items-center self-center shrink-0 me-2">
 					<ChatParticipants
 						{participants}
 						owner={ownerUserId ? { id: ownerUserId, name: ownerName } : null}
@@ -855,7 +851,7 @@
 						chatId={id}
 						title={chatTitle || title}
 						{openPreview}
-						side="right"
+						side="inline-end"
 						align="center"
 					/>
 				</LinkPreview.Root>
@@ -870,13 +866,13 @@
 				? 'selected'
 				: showInlineActions
 					? 'selected'
-					: 'hover-reveal'} absolute {className === 'pr-2'
-				? 'right-[0.5rem]'
-				: 'right-1'} inset-y-0 mr-1.5 flex items-center"
+					: 'hover-reveal'} absolute {className === 'pr-2' || className === 'pe-2'
+				? 'end-[0.5rem]'
+				: 'end-1'} inset-y-0 me-1.5 flex items-center"
 		>
 			{#if confirmEdit}
 				<div
-					class="flex self-center items-center space-x-1.5 z-10 translate-y-[0.5px] -translate-x-[0.5px]"
+					class="flex self-center items-center gap-1.5 z-10 translate-y-[0.5px] ltr:-translate-x-[0.5px] rtl:translate-x-[0.5px]"
 				>
 					<Tooltip content={$i18n.t('Generate')}>
 						<button
@@ -893,7 +889,7 @@
 					</Tooltip>
 				</div>
 			{:else if !readonly && shiftKey && mouseOver}
-				<div class=" flex items-center self-center space-x-1.5">
+				<div class=" flex items-center self-center gap-1.5">
 					{#if $visibleControls['chat.archive']}
 						<Tooltip
 							content={archived ? $i18n.t('Unarchive') : $i18n.t('Archive')}

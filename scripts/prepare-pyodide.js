@@ -238,6 +238,21 @@ async function verifyBundledWheels() {
 	console.log('All listed packages are bundled');
 }
 
+async function isPyodideAlreadyPrepared() {
+	if (process.argv.includes('--force')) return false;
+	try {
+		const packageJson = JSON.parse(await readFile('package.json', 'utf-8'));
+		const pyodideVersion = packageJson.dependencies.pyodide.replace('^', '');
+		const pyodidePackageJson = JSON.parse(await readFile('static/pyodide/package.json', 'utf-8'));
+		const pyodidePackageVersion = pyodidePackageJson.version.replace('^', '');
+		if (pyodideVersion !== pyodidePackageVersion) return false;
+		await verifyBundledWheels();
+		return true;
+	} catch {
+		return false;
+	}
+}
+
 initNetworkProxyFromEnv();
 if (process.env.USE_SLIM === 'true') {
 	// Rebuild generated assets so a previous full build cannot leave bundled wheels behind.
@@ -255,6 +270,8 @@ if (process.env.USE_SLIM === 'true') {
 		).href;
 	}
 	await writeFile(lockPath, JSON.stringify(lockData, null, 2));
+} else if (await isPyodideAlreadyPrepared()) {
+	console.log('Pyodide assets already prepared (pass --force to refresh)');
 } else {
 	await downloadPackages();
 	await copyPyodide();

@@ -10,7 +10,10 @@
 	let resizing = false;
 	let startX = 0;
 	let startWidth = 0;
+	let dirSign = 1;
 	const clamp = (value: number) => Math.max(160, Math.min(max, value));
+	const getDirSign = (el: EventTarget | null) =>
+		el instanceof Element && getComputedStyle(el).direction === 'rtl' ? -1 : 1;
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex a11y_no_noninteractive_element_interactions -->
@@ -22,7 +25,7 @@
 	aria-valuemin={160}
 	aria-valuemax={max}
 	aria-valuenow={Math.round(width)}
-	class="relative z-10 hidden w-px shrink-0 @min-[560px]:block touch-none cursor-col-resize border-l border-base-100/50 dark:border-base-0/2 hover:border-base-200 dark:hover:border-base-800 transition"
+	class="relative z-10 hidden w-px shrink-0 @min-[560px]:block touch-none cursor-col-resize border-s border-base-100/50 dark:border-base-0/2 hover:border-base-200 dark:hover:border-base-800 transition"
 	on:pointerdown={(event) => {
 		if (event.button !== 0) return;
 		event.preventDefault();
@@ -30,9 +33,10 @@
 		resizing = true;
 		startX = event.clientX;
 		startWidth = width;
+		dirSign = getDirSign(event.currentTarget);
 	}}
 	on:pointermove={(event) => {
-		if (resizing) onResize(clamp(startWidth + event.clientX - startX));
+		if (resizing) onResize(clamp(startWidth + (event.clientX - startX) * dirSign));
 	}}
 	on:pointerup={() => (resizing = false)}
 	on:pointercancel={() => (resizing = false)}
@@ -40,17 +44,18 @@
 	on:keydown={(event) => {
 		if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
 			event.preventDefault();
+			const sign = getDirSign(event.currentTarget);
 			onResize(
 				clamp(
 					event.key === 'Home'
 						? 160
 						: event.key === 'End'
 							? max
-							: width + (event.key === 'ArrowRight' ? 20 : -20)
+							: width + (event.key === 'ArrowRight' ? 20 : -20) * sign
 				)
 			);
 		}
 	}}
 >
-	<span class="absolute inset-y-0 -left-1.5 -right-1.5 bg-transparent"></span>
+	<span class="absolute inset-y-0 -inset-x-1.5 bg-transparent"></span>
 </div>

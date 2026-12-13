@@ -63,6 +63,7 @@
 		removeMachineConnection
 	} from '$lib/utils/connections';
 
+	import { BRANDING, applyBrandingStyles } from '$lib/branding';
 	import { COMMUNITY_ORIGINS, WEBUI_API_BASE_URL, WEBUI_BASE_URL } from '$lib/constants';
 	import { bestMatchingLanguage, cleanText, getUserTimezone, removeAllDetails } from '$lib/utils';
 	import { setTextScale } from '$lib/utils/text-scale';
@@ -537,13 +538,10 @@
 			if ($isLastActiveTab) {
 				if ($settings?.notificationEnabled ?? false) {
 					notify(
-						`${data.title} / Open WebUI`,
+						`${data.title} / ${$WEBUI_NAME}`,
 						{
 							body: timeStr,
-							// LICENSE covers this Open WebUI notification identifier.
-							// Do not alter, remove, obscure, or replace it except as LICENSE permits:
-							// https://docs.openwebui.com/license.
-							icon: `${WEBUI_BASE_URL}/static/favicon.png`
+							icon: `${WEBUI_BASE_URL}${BRANDING.assets.favicon}`
 						},
 						'/calendar'
 					);
@@ -585,13 +583,10 @@
 					if ($isLastActiveTab) {
 						if ($settings?.notificationEnabled ?? false) {
 							notify(
-								`${displayTitle} / Open WebUI`,
+								`${displayTitle} / ${$WEBUI_NAME}`,
 								{
 									body: contentPreview,
-									// LICENSE covers this Open WebUI notification identifier.
-									// Do not alter, remove, obscure, or replace it except as LICENSE permits:
-									// https://docs.openwebui.com/license.
-									icon: `${WEBUI_BASE_URL}/static/favicon.png`
+									icon: `${WEBUI_BASE_URL}${BRANDING.assets.favicon}`
 								},
 								`/c/${event.chat_id}`
 							);
@@ -729,11 +724,8 @@
 
 				if ($isLastActiveTab) {
 					if ($settings?.notificationEnabled ?? false) {
-						// LICENSE covers this Open WebUI notification identifier.
-						// Do not alter, remove, obscure, or replace it except as LICENSE permits:
-						// https://docs.openwebui.com/license.
 						notify(
-							`${title} / Open WebUI`,
+							`${title} / ${$WEBUI_NAME}`,
 							{
 								body: content,
 								icon: `${WEBUI_API_BASE_URL}/users/${data?.user?.id}/profile/image`
@@ -991,6 +983,7 @@
 		document.addEventListener('touchend', touchendHandler);
 
 		if (typeof window !== 'undefined') {
+			applyBrandingStyles();
 			if (window.applyTheme) {
 				window.applyTheme();
 			}
@@ -1143,26 +1136,16 @@
 		// Initialize i18n even if we didn't get a backend config,
 		// so `/error` can show something that's not `undefined`.
 
-		await initI18n(backendConfig?.default_locale, backendConfig?.i18n ?? {});
-		if (!localStorage.locale) {
-			const languages = await getLanguages();
-			const browserLanguages = navigator.languages
-				? navigator.languages
-				: [navigator.language || navigator.userLanguage];
-			const lang = backendConfig?.default_locale
-				? backendConfig.default_locale
-				: bestMatchingLanguage(languages, browserLanguages, 'en-US');
-			await changeLanguage(lang);
+		const defaultLocale = backendConfig?.default_locale || 'fa-IR';
+		await initI18n(defaultLocale, backendConfig?.i18n ?? {});
+		if (localStorage.getItem('localeUserSelected') !== '1') {
+			await changeLanguage(defaultLocale, false);
 		}
 
 		if (backendConfig) {
 			// Save Backend Status to Store
 			await config.set(backendConfig);
-			// LICENSE covers this Open WebUI branding surface, including name, logo,
-			// visual, textual, symbolic identifiers, metadata, and surrounding UI.
-			// Do not alter, remove, obscure, or replace it except as LICENSE permits:
-			// https://docs.openwebui.com/license.
-			await WEBUI_NAME.set(backendConfig.name);
+			await WEBUI_NAME.set(backendConfig.name || BRANDING.name);
 
 			if ($config) {
 				await setupSocket($config.features?.enable_websocket ?? true);
@@ -1263,15 +1246,11 @@
 <svelte:window on:click={unlockNotificationSound} on:keydown={unlockNotificationSound} />
 
 <svelte:head>
-	<!-- LICENSE covers this Open WebUI branding surface, including name, logo,
-	visual, textual, symbolic identifiers, metadata, and surrounding UI.
-	Do not alter, remove, obscure, or replace it except as LICENSE permits:
-	https://docs.openwebui.com/license. -->
 	<title>{$WEBUI_NAME}</title>
-	<link crossorigin="anonymous" rel="icon" href="{WEBUI_BASE_URL}/static/favicon.png" />
+	<link crossorigin="anonymous" rel="icon" href="{WEBUI_BASE_URL}{BRANDING.assets.favicon}" />
 
 	<meta name="apple-mobile-web-app-title" content={$WEBUI_NAME} />
-	<meta name="description" content={$WEBUI_NAME} />
+	<meta name="description" content={BRANDING.description || $WEBUI_NAME} />
 	<link
 		rel="search"
 		type="application/opensearchdescription+xml"
@@ -1283,7 +1262,7 @@
 
 <a
 	href="#main-content"
-	class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[9999] focus:rounded-lg focus:bg-base-0 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-base-900 focus:shadow-lg dark:focus:bg-base-800 dark:focus:text-base-100"
+	class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:start-2 focus:z-[9999] focus:rounded-lg focus:bg-base-0 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-base-900 focus:shadow-lg dark:focus:bg-base-800 dark:focus:text-base-100"
 >
 	{$i18n.t('Skip to main content')}
 </a>

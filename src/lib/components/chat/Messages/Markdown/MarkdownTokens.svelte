@@ -307,7 +307,7 @@
 				</table>
 			</div>
 
-			<div class=" absolute top-1 right-1.5 z-20 hover-reveal flex gap-0.5">
+			<div class=" absolute top-1 end-1.5 z-20 hover-reveal flex gap-0.5">
 				<Tooltip content={$i18n.t('Copy')}>
 					<button
 						aria-label={$i18n.t('Copy')}
@@ -651,7 +651,7 @@
 		{/if}
 	{:else if token.type === 'text'}
 		{#if top}
-			<p class={singlePlainBlock ? '!my-0' : ''}>
+			<p dir="auto" class={singlePlainBlock ? '!my-0' : ''}>
 				{#if token.tokens}
 					<MarkdownInlineTokens
 						id={`${id}-${tokenIdx}-t`}

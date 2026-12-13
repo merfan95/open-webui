@@ -15,7 +15,7 @@
 	import { getContext, onDestroy, onMount } from 'svelte';
 	import fileSaver from 'file-saver';
 	import { AppBridge, PostMessageTransport } from '@modelcontextprotocol/ext-apps/app-bridge';
-	import { WEBUI_API_BASE_URL, WEBUI_VERSION } from '$lib/constants';
+	import { APP_NAME, WEBUI_API_BASE_URL, WEBUI_VERSION } from '$lib/constants';
 	import ConfirmDialog from '$lib/components/common/ConfirmDialog.svelte';
 	import Spinner from '$lib/components/common/Spinner.svelte';
 	import { injectCsp } from '$lib/utils/csp';
@@ -114,7 +114,7 @@
 		if (closing) return;
 		bridge = new AppBridge(
 			null,
-			{ name: 'Open WebUI', version: WEBUI_VERSION },
+			{ name: APP_NAME, version: WEBUI_VERSION },
 			{
 				openLinks: {},
 				downloadFile: {},

@@ -180,11 +180,17 @@
 	function navigate(event: KeyboardEvent, id: string) {
 		const index = rows.findIndex(({ page }) => page.id === id);
 		const row = rows[index];
+		const isRtl =
+			event.currentTarget instanceof HTMLElement
+				? getComputedStyle(event.currentTarget).direction === 'rtl'
+				: false;
+		const expandKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+		const collapseKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
 		let target: string | undefined;
-		if (event.key === 'ArrowRight') {
+		if (event.key === expandKey) {
 			if (row.hasChildren && collapsed.has(id)) toggleBranch(id);
 			else if (row.hasChildren) target = rows[index + 1]?.page.id;
-		} else if (event.key === 'ArrowLeft') {
+		} else if (event.key === collapseKey) {
 			if (row.hasChildren && !collapsed.has(id)) toggleBranch(id);
 			else target = row.page.parent_id ?? undefined;
 		} else {
@@ -241,7 +247,7 @@
 							aria-expanded={!collapsed.has(page.id)}
 							on:click={() => toggleBranch(page.id)}
 						>
-							{#if collapsed.has(page.id)}<ChevronRight className="size-3" />{:else}<ChevronDown
+							{#if collapsed.has(page.id)}<ChevronRight className="size-3 rtl:rotate-180" />{:else}<ChevronDown
 									className="size-3"
 								/>{/if}
 						</button>

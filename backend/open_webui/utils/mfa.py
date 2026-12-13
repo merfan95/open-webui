@@ -257,7 +257,9 @@ async def load_challenge(token: str, kinds: set[str], *, attempt: bool = False):
 
 
 def setup_details(secret: str, email: str) -> dict:
-    uri = pyotp.TOTP(secret).provisioning_uri(name=email, issuer_name='Open WebUI')
+    from open_webui.env import WEBUI_NAME
+
+    uri = pyotp.TOTP(secret).provisioning_uri(name=email, issuer_name=WEBUI_NAME)
     buffer = io.BytesIO()
     qrcode.make(uri, image_factory=qrcode.image.svg.SvgPathImage).save(buffer)
     return {

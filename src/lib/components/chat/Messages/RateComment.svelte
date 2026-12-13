@@ -160,7 +160,7 @@
 				{/each}
 			</div>
 
-			<div class="sticky top-0 bottom-0 left-0 right-0 flex justify-between text-xs">
+			<div class="sticky top-0 bottom-0 inset-x-0 flex justify-between text-xs">
 				<div>
 					1 - {$i18n.t('Awful')}
 				</div>
@@ -278,7 +278,7 @@
 						{$i18n.t('Help the community discover great models')}
 					</div>
 				</div>
-				<ChevronRight className="size-4" />
+				<ChevronRight className="size-4 rtl:rotate-180" />
 			</a>
 		</div>
 	{/if}

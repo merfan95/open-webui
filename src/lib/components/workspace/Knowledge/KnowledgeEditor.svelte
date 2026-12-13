@@ -78,7 +78,7 @@
 				{$i18n.t(edit ? 'Settings' : 'Create a knowledge base')}
 			</h3>
 			<button
-				class="self-center shrink-0 ml-2"
+				class="self-center shrink-0 ms-2"
 				aria-label={$i18n.t('Close')}
 				type="button"
 				on:click={() => {
@@ -100,7 +100,7 @@
 					xmlns="http://www.w3.org/2000/svg"
 					viewBox="0 0 20 20"
 					fill="currentColor"
-					class="w-4 h-4"
+					class="w-4 h-4 rtl:rotate-180"
 				>
 					<path
 						fill-rule="evenodd"
@@ -195,7 +195,9 @@
 			aria-controls="knowledge-advanced"
 			on:click={() => (showAdvanced = !showAdvanced)}
 		>
-			<ChevronRight className={`size-3 transition-transform ${showAdvanced ? 'rotate-90' : ''}`} />
+			<ChevronRight
+				className={`size-3 transition-transform ${showAdvanced ? 'rotate-90' : 'rtl:rotate-180'}`}
+			/>
 			{$i18n.t('Advanced')}
 		</button>
 

@@ -31,8 +31,10 @@
 	import GlobeAlt from '$lib/components/icons/GlobeAlt.svelte';
 	import Mic from '$lib/components/icons/Mic.svelte';
 	import CursorArrowRays from '$lib/components/icons/CursorArrowRays.svelte';
+	import { flyX, isRtlDocument } from '$lib/utils/direction';
 
 	const i18n: any = getContext('i18n');
+	$: isRtl = isRtlDocument($i18n?.language);
 
 	export let chatId: string = '';
 	export let files = [];
@@ -233,11 +235,11 @@
 				: 'overflow-y-auto overflow-x-hidden scrollbar-thin'}"
 		>
 			{#if tab === ''}
-				<div in:fly={{ x: -20, duration: 150 }}>
+				<div in:fly={{ x: flyX(-20, isRtl), duration: 150 }}>
 					{#if toolPermissionsEnabled}
 						<button
 							role="menuitem"
-							class="flex gap-2 w-full items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-left"
+							class="flex gap-2 w-full items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-start"
 							on:click={() => {
 								tab = 'tool_permissions';
 							}}
@@ -267,7 +269,7 @@
 										)}
 									</div>
 									<div class="text-base-500">
-										<ChevronRight />
+										<ChevronRight className="w-4 h-4 rtl:rotate-180" />
 									</div>
 								</div>
 							</div>
@@ -279,7 +281,7 @@
 			{/if}
 
 			{#if tab === ''}
-				<div in:fly={{ x: -20, duration: 150 }}>
+				<div in:fly={{ x: flyX(-20, isRtl), duration: 150 }}>
 					<Tooltip
 						content={fileUploadCapableModels.length !== selectedModels.length
 							? $i18n.t('Model(s) do not support file upload')
@@ -290,7 +292,7 @@
 					>
 						<button
 							role="menuitem"
-							class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-left {!fileUploadEnabled
+							class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-start {!fileUploadEnabled
 								? 'opacity-50'
 								: ''}"
 							type="button"
@@ -311,7 +313,7 @@
 						<button
 							role="menuitem"
 							type="button"
-							class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-left"
+							class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-start"
 							on:click={() => {
 								tab = 'capture';
 							}}
@@ -319,7 +321,7 @@
 							<Viewfinder />
 							<div class="flex items-center w-full justify-between">
 								<div>{$i18n.t('Capture')}</div>
-								<div class="text-base-500"><ChevronRight /></div>
+								<div class="text-base-500"><ChevronRight className="w-4 h-4 rtl:rotate-180" /></div>
 							</div>
 						</button>
 					{/if}
@@ -328,7 +330,7 @@
 						<button
 							role="menuitem"
 							type="button"
-							class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-left"
+							class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-start"
 							on:click={() => {
 								tab = 'attachments';
 							}}
@@ -336,22 +338,22 @@
 							<DocumentDuplicate />
 							<div class="flex items-center w-full justify-between">
 								<div>{$i18n.t('Attachments')}</div>
-								<div class="text-base-500"><ChevronRight /></div>
+								<div class="text-base-500"><ChevronRight className="w-4 h-4 rtl:rotate-180" /></div>
 							</div>
 						</button>
 					{/if}
 				</div>
 			{:else if tab === 'capture' && showCapture}
-				<div in:fly={{ x: 20, duration: 150 }}>
+				<div in:fly={{ x: flyX(20, isRtl), duration: 150 }}>
 					<button
 						role="menuitem"
 						type="button"
-						class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-left"
+						class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-start"
 						on:click={() => {
 							tab = '';
 						}}
 					>
-						<ChevronLeft />
+						<ChevronLeft className="w-4 h-4 rtl:rotate-180" />
 						<div>{$i18n.t('Capture')}</div>
 					</button>
 
@@ -362,7 +364,7 @@
 							<button
 								role="menuitem"
 								type="button"
-								class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-left"
+								class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-start"
 								on:click={() => {
 									show = false;
 									item.action();
@@ -385,7 +387,7 @@
 						>
 							<button
 								role="menuitem"
-								class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-left {!fileUploadEnabled
+								class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-start {!fileUploadEnabled
 									? 'opacity-50'
 									: ''}"
 								type="button"
@@ -413,16 +415,16 @@
 					{/if}
 				</div>
 			{:else if tab === 'attachments'}
-				<div in:fly={{ x: 20, duration: 150 }}>
+				<div in:fly={{ x: flyX(20, isRtl), duration: 150 }}>
 					<button
 						role="menuitem"
 						type="button"
-						class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-left"
+						class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-start"
 						on:click={() => {
 							tab = '';
 						}}
 					>
-						<ChevronLeft />
+						<ChevronLeft className="w-4 h-4 rtl:rotate-180" />
 						<div>{$i18n.t('Attachments')}</div>
 					</button>
 
@@ -435,7 +437,7 @@
 						>
 							<button
 								role="menuitem"
-								class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-left {!webUploadEnabled
+								class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-start {!webUploadEnabled
 									? 'opacity-50'
 									: ''}"
 								type="button"
@@ -463,7 +465,7 @@
 						>
 							<button
 								role="menuitem"
-								class="flex gap-2 w-full items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-left {!fileUploadEnabled
+								class="flex gap-2 w-full items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-start {!fileUploadEnabled
 									? 'opacity-50'
 									: ''}"
 								on:click={() => {
@@ -480,7 +482,7 @@
 									</div>
 
 									<div class="text-base-500">
-										<ChevronRight />
+										<ChevronRight className="w-4 h-4 rtl:rotate-180" />
 									</div>
 								</div>
 							</button>
@@ -498,7 +500,7 @@
 						>
 							<button
 								role="menuitem"
-								class="flex gap-2 w-full items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-left {!fileUploadEnabled
+								class="flex gap-2 w-full items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-start {!fileUploadEnabled
 									? 'opacity-50'
 									: ''}"
 								on:click={() => {
@@ -515,7 +517,7 @@
 									</div>
 
 									<div class="text-base-500">
-										<ChevronRight />
+										<ChevronRight className="w-4 h-4 rtl:rotate-180" />
 									</div>
 								</div>
 							</button>
@@ -533,7 +535,7 @@
 						>
 							<button
 								role="menuitem"
-								class="flex gap-2 w-full items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-left {!fileUploadEnabled
+								class="flex gap-2 w-full items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-start {!fileUploadEnabled
 									? 'opacity-50'
 									: ''}"
 								on:click={() => {
@@ -550,7 +552,7 @@
 									</div>
 
 									<div class="text-base-500">
-										<ChevronRight />
+										<ChevronRight className="w-4 h-4 rtl:rotate-180" />
 									</div>
 								</div>
 							</button>
@@ -568,7 +570,7 @@
 						>
 							<button
 								role="menuitem"
-								class="flex gap-2 w-full items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-left {!fileUploadEnabled
+								class="flex gap-2 w-full items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-start {!fileUploadEnabled
 									? 'opacity-50'
 									: ''}"
 								on:click={() => {
@@ -585,7 +587,7 @@
 									</div>
 
 									<div class="text-base-500">
-										<ChevronRight />
+										<ChevronRight className="w-4 h-4 rtl:rotate-180" />
 									</div>
 								</div>
 							</button>
@@ -596,7 +598,7 @@
 						{#if $config?.features?.enable_google_drive_integration}
 							<button
 								role="menuitem"
-								class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-left"
+								class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-start"
 								type="button"
 								on:click={() => {
 									uploadGoogleDriveHandler();
@@ -640,7 +642,7 @@
 						{#if $config?.features?.enable_onedrive_integration && ($config?.features?.enable_onedrive_personal || $config?.features?.enable_onedrive_business)}
 							<button
 								role="menuitem"
-								class="flex gap-2 w-full items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-left {!fileUploadEnabled
+								class="flex gap-2 w-full items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-start {!fileUploadEnabled
 									? 'opacity-50'
 									: ''}"
 								on:click={() => {
@@ -739,7 +741,7 @@
 									</div>
 
 									<div class="text-base-500">
-										<ChevronRight />
+										<ChevronRight className="w-4 h-4 rtl:rotate-180" />
 									</div>
 								</div>
 							</button>
@@ -747,7 +749,7 @@
 					{/if}
 				</div>
 			{:else if tab === 'tool_permissions'}
-				<div class="flex min-h-0 flex-col overflow-hidden" in:fly={{ x: 20, duration: 150 }}>
+				<div class="flex min-h-0 flex-col overflow-hidden" in:fly={{ x: flyX(20, isRtl), duration: 150 }}>
 					<button
 						role="menuitem"
 						class="flex w-full shrink-0 justify-between gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer rounded-xl hover:bg-base-50/40 dark:hover:bg-base-800/40"
@@ -755,7 +757,7 @@
 							tab = '';
 						}}
 					>
-						<ChevronLeft />
+						<ChevronLeft className="w-4 h-4 rtl:rotate-180" />
 
 						<div class="flex items-center w-full justify-between">
 							<div>
@@ -770,7 +772,7 @@
 								<button
 									role="menuitemradio"
 									aria-checked={toolApprovalMode === mode.value}
-									class="flex gap-2 w-full items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-left"
+									class="flex gap-2 w-full items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-start"
 									on:click={() => {
 										toolApprovalMode = mode.value;
 										onToolApprovalModeChange(mode.value);
@@ -799,7 +801,7 @@
 					</div>
 				</div>
 			{:else if tab === 'knowledge'}
-				<div class="flex min-h-0 flex-col overflow-hidden" in:fly={{ x: 20, duration: 150 }}>
+				<div class="flex min-h-0 flex-col overflow-hidden" in:fly={{ x: flyX(20, isRtl), duration: 150 }}>
 					<button
 						role="menuitem"
 						class="flex w-full shrink-0 justify-between gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer rounded-xl hover:bg-base-50/40 dark:hover:bg-base-800/40"
@@ -807,7 +809,7 @@
 							tab = 'attachments';
 						}}
 					>
-						<ChevronLeft />
+						<ChevronLeft className="w-4 h-4 rtl:rotate-180" />
 
 						<div class="flex items-center w-full justify-between">
 							<div>
@@ -819,7 +821,7 @@
 					<Knowledge {onSelect} />
 				</div>
 			{:else if tab === 'notes'}
-				<div class="flex min-h-0 flex-col overflow-hidden" in:fly={{ x: 20, duration: 150 }}>
+				<div class="flex min-h-0 flex-col overflow-hidden" in:fly={{ x: flyX(20, isRtl), duration: 150 }}>
 					<button
 						role="menuitem"
 						class="flex w-full shrink-0 justify-between gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer rounded-xl hover:bg-base-50/40 dark:hover:bg-base-800/40"
@@ -827,7 +829,7 @@
 							tab = 'attachments';
 						}}
 					>
-						<ChevronLeft />
+						<ChevronLeft className="w-4 h-4 rtl:rotate-180" />
 
 						<div class="flex items-center w-full justify-between">
 							<div>
@@ -839,7 +841,7 @@
 					<Notes {onSelect} />
 				</div>
 			{:else if tab === 'files'}
-				<div class="flex min-h-0 flex-col overflow-hidden" in:fly={{ x: 20, duration: 150 }}>
+				<div class="flex min-h-0 flex-col overflow-hidden" in:fly={{ x: flyX(20, isRtl), duration: 150 }}>
 					<button
 						role="menuitem"
 						class="flex w-full shrink-0 justify-between gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer rounded-xl hover:bg-base-50/40 dark:hover:bg-base-800/40"
@@ -847,7 +849,7 @@
 							tab = 'attachments';
 						}}
 					>
-						<ChevronLeft />
+						<ChevronLeft className="w-4 h-4 rtl:rotate-180" />
 
 						<div class="flex items-center w-full justify-between">
 							<div>
@@ -859,7 +861,7 @@
 					<Files {onSelect} />
 				</div>
 			{:else if tab === 'chats'}
-				<div class="flex min-h-0 flex-col overflow-hidden" in:fly={{ x: 20, duration: 150 }}>
+				<div class="flex min-h-0 flex-col overflow-hidden" in:fly={{ x: flyX(20, isRtl), duration: 150 }}>
 					<button
 						role="menuitem"
 						class="flex w-full shrink-0 justify-between gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer rounded-xl hover:bg-base-50/40 dark:hover:bg-base-800/40"
@@ -867,7 +869,7 @@
 							tab = 'attachments';
 						}}
 					>
-						<ChevronLeft />
+						<ChevronLeft className="w-4 h-4 rtl:rotate-180" />
 
 						<div class="flex items-center w-full justify-between">
 							<div>
@@ -879,7 +881,7 @@
 					<Chats {chatId} {onSelect} />
 				</div>
 			{:else if tab === 'microsoft_onedrive'}
-				<div in:fly={{ x: 20, duration: 150 }}>
+				<div in:fly={{ x: flyX(20, isRtl), duration: 150 }}>
 					<button
 						role="menuitem"
 						class="flex w-full justify-between gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer rounded-xl hover:bg-base-50/40 dark:hover:bg-base-800/40"
@@ -887,7 +889,7 @@
 							tab = 'attachments';
 						}}
 					>
-						<ChevronLeft />
+						<ChevronLeft className="w-4 h-4 rtl:rotate-180" />
 
 						<div class="flex items-center w-full justify-between">
 							<div>
@@ -899,7 +901,7 @@
 					{#if $config?.features?.enable_onedrive_personal}
 						<button
 							role="menuitem"
-							class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-left"
+							class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-start"
 							type="button"
 							on:click={() => {
 								uploadOneDriveHandler('personal');
@@ -915,7 +917,7 @@
 					{#if $config?.features?.enable_onedrive_business}
 						<button
 							role="menuitem"
-							class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-left"
+							class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-start"
 							type="button"
 							on:click={() => {
 								uploadOneDriveHandler('organizations');

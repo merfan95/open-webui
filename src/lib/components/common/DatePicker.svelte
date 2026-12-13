@@ -4,8 +4,10 @@
 	import ChevronLeft from '$lib/components/icons/ChevronLeft.svelte';
 	import ChevronRight from '$lib/components/icons/ChevronRight.svelte';
 	import { mobile } from '$lib/stores';
+	import { isRtlDocument } from '$lib/utils/direction';
 
 	const i18n = getContext<typeof import('$lib/i18n').default>('i18n');
+	$: isRtl = isRtlDocument($i18n?.language);
 
 	/** A month to pick a day from, as a plain date (YYYY-MM-DD). Render it inside a menu. */
 	export let value: string | null = null;
@@ -48,8 +50,8 @@
 
 	const navigate = (event: KeyboardEvent, day: dayjs.Dayjs, week: dayjs.Dayjs[]) => {
 		const destinations: Record<string, dayjs.Dayjs> = {
-			ArrowLeft: day.subtract(1, 'day'),
-			ArrowRight: day.add(1, 'day'),
+			ArrowLeft: day.add(isRtl ? 1 : -1, 'day'),
+			ArrowRight: day.add(isRtl ? -1 : 1, 'day'),
 			ArrowUp: day.subtract(1, 'week'),
 			ArrowDown: day.add(1, 'week'),
 			Home: week[0],
@@ -72,7 +74,7 @@
 </script>
 
 <div class="px-1.5 pb-1.5">
-	<div class="flex h-7 items-center justify-between pl-1">
+	<div class="flex h-7 items-center justify-between ps-1">
 		<span class="text-xs text-base-700 dark:text-base-200">{title}</span>
 		<div class="flex items-center">
 			<button
@@ -81,7 +83,7 @@
 				aria-label={$i18n.t('Previous month')}
 				on:click={() => shiftMonth(-1)}
 			>
-				<ChevronLeft className="size-3" strokeWidth="2" />
+				<ChevronLeft className="size-3 rtl:rotate-180" strokeWidth="2" />
 			</button>
 			<button
 				type="button"
@@ -89,7 +91,7 @@
 				aria-label={$i18n.t('Next month')}
 				on:click={() => shiftMonth(1)}
 			>
-				<ChevronRight className="size-3" strokeWidth="2" />
+				<ChevronRight className="size-3 rtl:rotate-180" strokeWidth="2" />
 			</button>
 		</div>
 	</div>

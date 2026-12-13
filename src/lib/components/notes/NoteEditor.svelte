@@ -1091,7 +1091,7 @@ ${content}
 								</Tooltip>
 							{/if}
 
-							<Tooltip content={$i18n.t('Back')} className="flex shrink-0 ml-px md:-ml-1">
+							<Tooltip content={$i18n.t('Back')} className="flex shrink-0 ms-px md:-ms-1">
 								<button
 									class="flex h-6 {($settings?.highContrastMode ?? false)
 										? 'w-6'
@@ -1100,12 +1100,12 @@ ${content}
 									type="button"
 									on:click={() => goto('/notes')}
 								>
-									<ChevronLeft className="size-3" strokeWidth="2" />
+									<ChevronLeft className="size-3 rtl:rotate-180" strokeWidth="2" />
 								</button>
 							</Tooltip>
 
 							<input
-								class="w-full min-w-0 ml-0.5 text-sm font-normal bg-transparent outline-hidden"
+								class="w-full min-w-0 ms-0.5 text-sm font-normal bg-transparent outline-hidden"
 								type="text"
 								bind:this={titleInputElement}
 								bind:value={note.title}
@@ -1138,7 +1138,7 @@ ${content}
 
 							{#if titleInputFocused && !titleGenerating}
 								<div
-									class="flex self-center items-center space-x-1.5 z-10 translate-y-[0.5px] -translate-x-[0.5px] pl-2 pr-0.5"
+									class="flex self-center items-center space-x-1.5 z-10 translate-y-[0.5px] ltr:-translate-x-[0.5px] rtl:translate-x-[0.5px] ps-2 pe-0.5"
 								>
 									<Tooltip content={$i18n.t('Generate')}>
 										<button
@@ -1295,7 +1295,7 @@ ${content}
 
 								{#if note?.write_access}
 									{#if $user?.permissions?.sharing?.notes || $user?.role === 'admin'}
-										<div class="ml-1.5">
+										<div class="ms-1.5">
 											<AccessButton
 												on:click={() => {
 													savedAccessGrants = structuredClone(note.access_grants ?? []);
@@ -1320,14 +1320,15 @@ ${content}
 							on:wheel={(e) => {
 								if (e.deltaY !== 0) {
 									e.preventDefault();
-									e.currentTarget.scrollLeft += e.deltaY;
+									const dir = getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1;
+									e.currentTarget.scrollLeft += e.deltaY * dir;
 								}
 							}}
 						>
 							<div
 								class="flex gap-0.5 items-center text-xs font-normal text-base-500 dark:text-base-500 w-full"
 							>
-								<div class="min-w-0 max-w-40 pl-2 pr-1">
+								<div class="min-w-0 max-w-40 ps-2 pe-1">
 									<button
 										class="flex max-w-full items-center gap-1 bg-transparent text-xs text-base-500 hover:text-base-900 dark:hover:text-base-100 transition"
 										aria-expanded={showNoteTabs}
@@ -1579,7 +1580,7 @@ ${content}
 										{#if !noteChatExpanded}
 											<button
 												type="button"
-												class="mb-0.5 ml-3 flex max-w-full items-center gap-1 self-start rounded-lg px-1.5 py-0.5 text-xs text-base-500 transition hover:text-base-800 dark:text-base-400 dark:hover:text-base-100"
+												class="mb-0.5 ms-3 flex max-w-full items-center gap-1 self-start rounded-lg px-1.5 py-0.5 text-xs text-base-500 transition hover:text-base-800 dark:text-base-400 dark:hover:text-base-100"
 												aria-expanded="false"
 												bind:this={noteChatExpandButtonElement}
 												on:click={async () => {

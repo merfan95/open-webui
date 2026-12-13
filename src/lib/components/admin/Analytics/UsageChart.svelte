@@ -438,6 +438,7 @@
 	</div>
 	<div
 		bind:this={plot}
+		dir="ltr"
 		class="relative"
 		role="group"
 		aria-label={`${metricLabel} — ${$i18n.t('Use arrow keys to explore the chart')}`}
@@ -622,6 +623,7 @@
 		{/if}
 	</div>
 	<div
+		dir="ltr"
 		class="relative mt-2 h-4 text-[0.625rem] tabular-nums"
 		style:margin-left={view === 'volume' ? '3rem' : '7.5rem'}
 		style:margin-right={view === 'activity' ? `${chartWidth - activityWidth}px` : '0'}
@@ -646,7 +648,7 @@
 	>
 		<button
 			type="button"
-			class="py-1 text-left"
+			class="py-1 text-start"
 			class:text-base-900={selectedModel === null}
 			class:dark:text-base-200={selectedModel === null}
 			aria-pressed={selectedModel === null}
@@ -655,7 +657,7 @@
 		{#each legendIds as id (id)}
 			<button
 				type="button"
-				class="flex min-w-0 max-w-full items-center gap-1.5 py-1 text-left hover:text-base-900 dark:hover:text-base-100"
+				class="flex min-w-0 max-w-full items-center gap-1.5 py-1 text-start hover:text-base-900 dark:hover:text-base-100"
 				style:opacity={selectedModel && selectedModel !== id ? 0.45 : 1}
 				aria-pressed={selectedModel === id}
 				on:click={() => isolate(id)}
@@ -663,7 +665,7 @@
 				<span class="size-2 shrink-0" style:background-color={modelColor(id)}></span>
 				<span class="max-w-40 truncate" title={name(id)}>{name(id)}</span>
 				<span
-					class="ml-auto w-14 shrink-0 text-right tabular-nums text-base-500 dark:text-base-400"
+					class="ms-auto w-14 shrink-0 text-end tabular-nums text-base-500 dark:text-base-400"
 					title={(hovered ? (hoveredModels?.[id] ?? 0) : (totals[id] ?? 0)).toLocaleString(
 						$i18n.language
 					)}>{number(hovered ? (hoveredModels?.[id] ?? 0) : (totals[id] ?? 0))}</span

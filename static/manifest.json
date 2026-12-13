@@ -1,1 +1,16 @@
-{}
+{
+  "name": "شرکت تجارت الکترونیک و فناوری",
+  "short_name": "تجارت الکترونیک و فناوری",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFBF8",
+  "theme_color": "#D96B27",
+  "icons": [
+    {
+      "src": "/static/logo.png",
+      "type": "image/png",
+      "sizes": "500x500",
+      "purpose": "any"
+    }
+  ]
+}

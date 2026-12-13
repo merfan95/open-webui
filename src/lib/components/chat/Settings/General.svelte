@@ -55,7 +55,7 @@
 		dispatch('save');
 	}}
 >
-	<div class="flex-1 min-h-0 overflow-y-auto scrollbar-hover pr-1.5">
+	<div class="flex-1 min-h-0 overflow-y-auto scrollbar-hover pe-1.5">
 		<UserSettingSection
 			title={$i18n.t('settings.personal.general.sections.themeAndLanguage.title')}
 			first
@@ -127,21 +127,6 @@
 					{/each}
 				</SettingsSelect>
 			</UserSettingRow>
-			{#if $i18n.language === 'en-US' && !($config?.license_metadata ?? false)}
-				<div class="-mt-0.5 text-[0.6875rem] text-base-500 dark:text-base-400">
-					{$i18n.t("Couldn't find your language?")}
-					<a
-						class="font-normal underline text-base-500 dark:text-base-400"
-						href="https://docs.openwebui.com/contributing#translate-the-ui"
-						target="_blank"
-					>
-						<!-- LICENSE covers this Open WebUI wordmark.
-						Do not alter, remove, obscure, or replace it except as LICENSE permits:
-						https://docs.openwebui.com/license. -->
-						{$i18n.t('Help us translate Open WebUI!')}
-					</a>
-				</div>
-			{/if}
 		</UserSettingSection>
 
 		{#if canEditInterface}
@@ -154,7 +139,7 @@
 	{#if canEditInterface}
 		<div class="shrink-0 flex justify-end pt-3 text-sm font-normal">
 			<button
-				class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"
+				class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--brand-primary)] px-2.5 text-xs font-medium text-[var(--brand-on-primary)] transition hover:bg-[var(--brand-primary-hover)] disabled:opacity-60"
 				type="submit"
 			>
 				{$i18n.t('Save')}
